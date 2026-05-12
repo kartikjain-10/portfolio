@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kartik Jain — Builder · PM · Athlete</title>
+  <meta name="description" content="Principal PM, builder of apps, runner of races, teller of stories." />
+  <meta name="theme-color" content="#050508" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;700;900&display=swap" rel="stylesheet" />
+
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <style>
+    /* ── Reset & Base ─────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:      #050508;
+      --surface: #0D0F15;
+      --card:    #111520;
+      --border:  #1E2236;
+      --blue:    #4C7BFF;
+      --orange:  #FF5733;
+      --teal:    #00D4A0;
+      --text:    #F0F4FF;
+      --sub:     #8896B0;
+      --muted:   #3A4560;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      cursor: none;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+
+    /* ── Custom Cursor ────────────────────────────── */
+    #cursor {
+      width: 12px; height: 12px;
+      background: var(--blue);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.15s ease, width 0.2s ease, height 0.2s ease, background 0.2s ease;
+      mix-blend-mode: screen;
+    }
+    #cursor-ring {
+      width: 40px; height: 40px;
+      border: 1px solid rgba(76,123,255,0.4);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.08s linear;
+    }
+    body:hover #cursor { opacity: 1; }
+
+    /* ── Noise overlay ────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.5;
+    }
+
+    /* ── NAV ──────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 48px;
+      background: rgba(5,5,8,0);
+      backdrop-filter: blur(0px);
+      transition: background 0.4s ease, backdrop-filter 0.4s ease, padding 0.3s ease;
+    }
+    nav.scrolled {
+      background: rgba(5,5,8,0.85);
+      backdrop-filter: blur(20px);
+      padding: 14px 48px;
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18px; font-weight: 700; letter-spacing: -0.5px;
+    }
+    .nav-logo span { color: var(--blue); }
+    .nav-links { display: flex; gap: 40px; align-items: center; }
+    .nav-links a {
+      font-size: 13px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase;
+      color: var(--sub); transition: color 0.2s ease;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta {
+      background: var(--blue); color: #fff;
+      padding: 10px 24px; border-radius: 100px;
+      font-size: 13px; font-weight: 600; letter-spacing: 0.5px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(76,123,255,0.35); }
+
+    /* ── HERO ─────────────────────────────────────── */
+    #hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 120px 48px 80px;
+      position: relative; overflow: hidden;
+    }
+    /* Glowing orbs */
+    .orb {
+      position: absolute; border-radius: 50%;
+      filter: blur(120px); pointer-events: none; opacity: 0;
+    }
+    .orb-1 { width: 600px; height: 600px; background: rgba(76,123,255,0.15); top: -100px; right: -100px; animation: float1 8s ease-in-out infinite; }
+    .orb-2 { width: 400px; height: 400px; background: rgba(255,87,51,0.1); bottom: 0; left: -100px; animation: float2 10s ease-in-out infinite; }
+    .orb-3 { width: 300px; height: 300px; background: rgba(0,212,160,0.08); top: 40%; left: 40%; animation: float3 7s ease-in-out infinite; }
+    @keyframes float1 { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-40px) scale(1.05)} }
+    @keyframes float2 { 0%,100%{transform:translateY(0)} 50%{transform:translateY(30px)} }
+    @keyframes float3 { 0%,100%{transform:translate(0,0)} 33%{transform:translate(20px,-20px)} 66%{transform:translate(-20px,10px)} }
+
+    /* Grid lines */
+    #hero::after {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(76,123,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(76,123,255,0.04) 1px, transparent 1px);
+      background-size: 64px 64px;
+      pointer-events: none;
+    }
+
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(76,123,255,0.1); border: 1px solid rgba(76,123,255,0.25);
+      padding: 6px 16px; border-radius: 100px;
+      font-size: 12px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--blue); margin-bottom: 32px;
+      opacity: 0;
+    }
+    .hero-tag .dot { width: 6px; height: 6px; background: var(--teal); border-radius: 50%; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.3)} }
+
+    .hero-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(64px, 10vw, 140px);
+      font-weight: 700;
+      line-height: 0.9;
+      letter-spacing: -3px;
+      margin-bottom: 32px;
+      overflow: hidden;
+    }
+    .hero-name .line { display: block; overflow: hidden; }
+    .hero-name .line span { display: inline-block; opacity: 0; }
+    .hero-name .accent { color: var(--blue); }
+
+    .hero-sub {
+      font-size: clamp(16px, 2vw, 20px);
+      color: var(--sub); max-width: 560px;
+      line-height: 1.7; margin-bottom: 48px;
+      opacity: 0;
+    }
+    .hero-sub strong { color: var(--text); }
+
+    .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 80px; opacity: 0; }
+    .btn-primary {
+      background: var(--blue); color: #fff;
+      padding: 14px 32px; border-radius: 100px;
+      font-size: 14px; font-weight: 700; letter-spacing: 0.5px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(76,123,255,0.4); }
+    .btn-outline {
+      border: 1px solid var(--border); color: var(--sub);
+      padding: 14px 32px; border-radius: 100px;
+      font-size: 14px; font-weight: 600;
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+    }
+    .btn-outline:hover { border-color: var(--blue); color: var(--text); background: rgba(76,123,255,0.06); }
+
+    .hero-stats {
+      display: flex; gap: 48px; flex-wrap: wrap;
+      border-top: 1px solid var(--border); padding-top: 40px;
+      opacity: 0;
+    }
+    .stat-item { display: flex; flex-direction: column; gap: 4px; }
+    .stat-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 36px; font-weight: 700; letter-spacing: -1px;
+      background: linear-gradient(135deg, var(--text), var(--sub));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .stat-num .accent-num { background: linear-gradient(135deg, var(--blue), var(--teal)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .stat-label { font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+
+    /* ── SECTION BASE ─────────────────────────────── */
+    section { padding: 120px 48px; position: relative; z-index: 2; }
+    .section-tag {
+      font-size: 11px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--blue); margin-bottom: 16px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .section-tag::after { content: ''; flex: 1; max-width: 60px; height: 1px; background: var(--blue); opacity: 0.4; }
+    .section-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(36px, 5vw, 64px);
+      font-weight: 700; letter-spacing: -2px; line-height: 1.05;
+      margin-bottom: 64px;
+    }
+
+    /* ── IDENTITY ─────────────────────────────────── */
+    #identity { background: var(--surface); }
+    .identity-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+    }
+    .identity-text p {
+      font-size: 18px; color: var(--sub); line-height: 1.8; margin-bottom: 24px;
+    }
+    .identity-text p strong { color: var(--text); }
+    .tag-cloud { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+    .tag {
+      padding: 8px 18px; border-radius: 100px;
+      font-size: 13px; font-weight: 500;
+      border: 1px solid var(--border); color: var(--sub);
+      transition: all 0.25s ease; cursor: default;
+    }
+    .tag:hover { border-color: var(--blue); color: var(--text); background: rgba(76,123,255,0.08); transform: translateY(-2px); }
+    .tag.orange:hover { border-color: var(--orange); color: var(--text); background: rgba(255,87,51,0.08); }
+    .tag.teal:hover { border-color: var(--teal); color: var(--text); background: rgba(0,212,160,0.08); }
+
+    .identity-visual {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+    }
+    .identity-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 28px 24px;
+      transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+    .identity-card:hover { transform: translateY(-6px); border-color: rgba(76,123,255,0.3); }
+    .identity-card.span2 { grid-column: span 2; }
+    .ic-icon { font-size: 32px; margin-bottom: 12px; }
+    .ic-label { font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .ic-value { font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; color: var(--text); }
+
+    /* ── BUILDS ───────────────────────────────────── */
+    #builds { background: var(--bg); }
+    .builds-grid { display: flex; flex-direction: column; gap: 24px; }
+
+    .build-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 24px;
+      padding: 48px; display: grid; grid-template-columns: 1fr auto;
+      gap: 40px; align-items: center;
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+      position: relative; overflow: hidden;
+    }
+    .build-card::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(76,123,255,0.04), transparent 60%);
+      opacity: 0; transition: opacity 0.3s ease;
+    }
+    .build-card:hover { transform: translateY(-4px); border-color: rgba(76,123,255,0.3); box-shadow: 0 24px 80px rgba(0,0,0,0.4); }
+    .build-card:hover::before { opacity: 1; }
+    .build-card.featured { border-color: rgba(76,123,255,0.25); }
+    .build-card.featured::before { opacity: 1; }
+
+    .build-badge {
+      font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+      padding: 4px 12px; border-radius: 100px; margin-bottom: 16px; display: inline-block;
+    }
+    .badge-live { background: rgba(0,212,160,0.15); color: var(--teal); border: 1px solid rgba(0,212,160,0.3); }
+    .badge-soon { background: rgba(255,183,32,0.1); color: #FFB020; border: 1px solid rgba(255,183,32,0.2); }
+
+    .build-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 32px; font-weight: 700; letter-spacing: -1px; margin-bottom: 12px;
+    }
+    .build-desc { font-size: 16px; color: var(--sub); line-height: 1.7; margin-bottom: 24px; max-width: 600px; }
+    .build-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      font-size: 12px; font-weight: 500; padding: 4px 12px; border-radius: 100px;
+      background: var(--surface); border: 1px solid var(--border); color: var(--sub);
+    }
+    .build-link {
+      flex-shrink: 0; width: 60px; height: 60px; border-radius: 50%;
+      background: var(--blue); display: flex; align-items: center; justify-content: center;
+      font-size: 24px; transition: transform 0.2s ease, box-shadow 0.2s ease;
+      align-self: flex-start;
+    }
+    .build-link:hover { transform: scale(1.1); box-shadow: 0 8px 32px rgba(76,123,255,0.4); }
+    .build-link.disabled { background: var(--surface); border: 1px solid var(--border); cursor: default; }
+    .build-link.disabled:hover { transform: none; box-shadow: none; }
+
+    /* ── EXPERIENCE ───────────────────────────────── */
+    #experience { background: var(--surface); }
+    .timeline { display: flex; flex-direction: column; gap: 0; }
+    .timeline-item {
+      display: grid; grid-template-columns: 200px 1fr;
+      gap: 48px; padding: 40px 0;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+    .timeline-item:last-child { border-bottom: none; }
+    .timeline-period {
+      font-size: 13px; color: var(--muted); letter-spacing: 0.5px; padding-top: 4px;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    .timeline-content {}
+    .timeline-role {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 22px; font-weight: 600; margin-bottom: 4px;
+    }
+    .timeline-org {
+      font-size: 14px; color: var(--blue); font-weight: 500; margin-bottom: 12px; letter-spacing: 0.3px;
+    }
+    .timeline-desc { font-size: 15px; color: var(--sub); line-height: 1.7; max-width: 560px; }
+    .timeline-dot {
+      position: absolute; left: 193px; top: 44px;
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--blue); box-shadow: 0 0 0 3px rgba(76,123,255,0.2);
+    }
+
+    /* ── SOCIAL / CREATOR ─────────────────────────── */
+    #creator { background: var(--bg); }
+    .creator-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+    .creator-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+      padding: 36px 28px; text-align: center;
+      transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+    .creator-card:hover { transform: translateY(-6px); border-color: rgba(76,123,255,0.25); }
+    .creator-card.wide { grid-column: span 2; text-align: left; }
+    .creator-icon { font-size: 36px; margin-bottom: 16px; }
+    .creator-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 48px; font-weight: 700; letter-spacing: -2px;
+      background: linear-gradient(135deg, var(--blue), var(--teal));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 4px;
+    }
+    .creator-label { font-size: 13px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+    .creator-handle {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 28px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 8px;
+    }
+    .creator-bio { font-size: 15px; color: var(--sub); line-height: 1.6; margin-bottom: 24px; }
+    .social-links { display: flex; gap: 12px; flex-wrap: wrap; }
+    .social-link {
+      padding: 8px 20px; border-radius: 100px;
+      border: 1px solid var(--border); color: var(--sub); font-size: 13px; font-weight: 500;
+      transition: all 0.2s ease;
+    }
+    .social-link:hover { border-color: var(--blue); color: var(--text); background: rgba(76,123,255,0.08); }
+
+    /* ── COLLAB / CTA ─────────────────────────────── */
+    #collab {
+      background: var(--bg);
+      text-align: center;
+    }
+    .collab-inner { max-width: 800px; margin: 0 auto; }
+    .collab-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(40px, 6vw, 80px);
+      font-weight: 700; letter-spacing: -3px; line-height: 1.0;
+      margin-bottom: 24px;
+    }
+    .collab-title .grad {
+      background: linear-gradient(135deg, var(--blue) 0%, var(--teal) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .collab-sub { font-size: 18px; color: var(--sub); line-height: 1.7; margin-bottom: 56px; }
+
+    .collab-tracks { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 64px; text-align: left; }
+    .track {
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+      padding: 28px 24px; transition: all 0.3s ease;
+    }
+    .track:hover { transform: translateY(-4px); border-color: rgba(76,123,255,0.3); }
+    .track-icon { font-size: 28px; margin-bottom: 12px; }
+    .track-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+    .track-desc { font-size: 13px; color: var(--sub); line-height: 1.6; }
+
+    .email-btn {
+      display: inline-flex; align-items: center; gap: 12px;
+      background: linear-gradient(135deg, var(--blue), #6B8FFF);
+      color: #fff; padding: 18px 48px; border-radius: 100px;
+      font-size: 16px; font-weight: 700; letter-spacing: 0.5px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .email-btn:hover { transform: translateY(-4px); box-shadow: 0 20px 60px rgba(76,123,255,0.4); }
+
+    /* ── FOOTER ───────────────────────────────────── */
+    footer {
+      padding: 40px 48px;
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 13px; color: var(--muted);
+    }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a { color: var(--muted); transition: color 0.2s; }
+    .footer-links a:hover { color: var(--text); }
+
+    /* ── REVEAL ANIMATIONS ────────────────────────── */
+    .reveal { opacity: 0; transform: translateY(40px); }
+
+    /* ── RESPONSIVE ───────────────────────────────── */
+    @media (max-width: 900px) {
+      nav { padding: 18px 24px; }
+      nav.scrolled { padding: 14px 24px; }
+      .nav-links { display: none; }
+      section { padding: 80px 24px; }
+      #hero { padding: 100px 24px 60px; }
+      .hero-stats { gap: 32px; }
+      .identity-grid { grid-template-columns: 1fr; gap: 48px; }
+      .identity-visual { grid-template-columns: 1fr 1fr; }
+      .build-card { grid-template-columns: 1fr; }
+      .build-link { display: none; }
+      .timeline-item { grid-template-columns: 1fr; gap: 8px; }
+      .timeline-dot { display: none; }
+      .creator-grid { grid-template-columns: 1fr 1fr; }
+      .creator-card.wide { grid-column: span 2; }
+      .collab-tracks { grid-template-columns: 1fr; }
+      footer { flex-direction: column; gap: 16px; text-align: center; }
+    }
+    @media (max-width: 600px) {
+      .creator-grid { grid-template-columns: 1fr; }
+      .creator-card.wide { grid-column: span 1; }
+      .hero-name { font-size: 56px; letter-spacing: -2px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom cursor -->
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- ── NAV ── -->
+  <nav id="nav">
+    <div class="nav-logo">K<span>.</span>JAIN</div>
+    <div class="nav-links">
+      <a href="#builds">Work</a>
+      <a href="#experience">Story</a>
+      <a href="#creator">On the Internet</a>
+      <a href="#collab" class="nav-cta">Let's Talk</a>
+    </div>
+  </nav>
+
+  <!-- ── HERO ── -->
+  <section id="hero">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="hero-tag">
+      <span class="dot"></span>
+      Available for collabs &amp; PM roles
+    </div>
+
+    <h1 class="hero-name">
+      <span class="line"><span>KARTIK</span></span>
+      <span class="line"><span class="accent">JAIN</span></span>
+    </h1>
+
+    <p class="hero-sub">
+      <strong>Principal PM · Builder · Athlete.</strong><br />
+      I build apps worth using, run races worth finishing,<br />and tell stories worth reading.
+    </p>
+
+    <div class="hero-actions">
+      <a href="#collab" class="btn-primary">Work with me →</a>
+      <a href="#builds" class="btn-outline">See what I've built</a>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num"><span class="counter accent-num" data-target="68">0</span><span class="accent-num">K</span></div>
+        <div class="stat-label">Monthly Reach</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num"><span class="counter" data-target="622">0</span>%</div>
+        <div class="stat-label">Reach Growth</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num"><span class="counter accent-num" data-target="2">0</span></div>
+        <div class="stat-label">Years Teaching PM &amp; Data</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num"><span class="counter accent-num" data-target="5">0</span>+</div>
+        <div class="stat-label">Apps Built</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── IDENTITY ── -->
+  <section id="identity">
+    <div class="section-tag">About</div>
+    <div class="identity-grid">
+      <div class="identity-text reveal">
+        <div class="section-title">I live at the intersection of<br /><em style="color:var(--blue);font-style:normal">product, data &amp; movement.</em></div>
+        <p>By day I'm a <strong>Principal PM at Digii</strong>, driving product strategy and shipping things that matter. By night I'm building apps, training for my next race, or at a poker table reading people.</p>
+        <p>I've guest lectured <strong>Power BI &amp; data analytics</strong> at Symbiosis Pune for two winters, and I believe the best PMs are the ones who can read a dataset and a room equally well.</p>
+        <div class="tag-cloud">
+          <span class="tag teal">🏃 Marathon Runner</span>
+          <span class="tag teal">🏊 Swimming</span>
+          <span class="tag">⚽ Football</span>
+          <span class="tag">♟️ Chess</span>
+          <span class="tag orange">🃏 Poker</span>
+          <span class="tag">📊 Data Nerd</span>
+          <span class="tag">📱 App Builder</span>
+          <span class="tag orange">🎤 Public Speaker</span>
+        </div>
+      </div>
+      <div class="identity-visual reveal">
+        <div class="identity-card">
+          <div class="ic-icon">🚀</div>
+          <div class="ic-label">Current Role</div>
+          <div class="ic-value">Principal PM<br /><span style="color:var(--sub);font-size:14px;font-weight:400">@ Digii</span></div>
+        </div>
+        <div class="identity-card">
+          <div class="ic-icon">🏋️</div>
+          <div class="ic-label">Athlete of</div>
+          <div class="ic-value">Running<br /><span style="color:var(--sub);font-size:14px;font-weight:400">& Swim</span></div>
+        </div>
+        <div class="identity-card">
+          <div class="ic-icon">🎓</div>
+          <div class="ic-label">Teaching</div>
+          <div class="ic-value">Power BI<br /><span style="color:var(--sub);font-size:14px;font-weight:400">Symbiosis Pune · 2 Yrs</span></div>
+        </div>
+        <div class="identity-card">
+          <div class="ic-icon">🛠️</div>
+          <div class="ic-label">Stack</div>
+          <div class="ic-value">React Native<br /><span style="color:var(--sub);font-size:14px;font-weight:400">Expo · Supabase</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── BUILDS ── -->
+  <section id="builds">
+    <div class="section-tag">Work</div>
+    <div class="section-title reveal">Things I've built.</div>
+    <div class="builds-grid">
+
+      <div class="build-card featured reveal">
+        <div>
+          <span class="build-badge badge-live">● Live</span>
+          <div class="build-name">KINETIQ — The Hunter's Running App</div>
+          <p class="build-desc">A gamified running app where your run earns you rank. Daily system quests, hunter progression from E-Rank to Shadow Monarch, AI coaching, Spotify BPM-matched playlists, and Strava sync. Built for athletes who treat training like a game worth winning.</p>
+          <div class="build-chips">
+            <span class="chip">React Native</span>
+            <span class="chip">Expo</span>
+            <span class="chip">Supabase</span>
+            <span class="chip">Groq AI</span>
+            <span class="chip">Spotify API</span>
+            <span class="chip">Strava API</span>
+          </div>
+        </div>
+        <a href="https://runquest-three.vercel.app" target="_blank" class="build-link" title="Open KINETIQ">↗</a>
+      </div>
+
+      <div class="build-card reveal">
+        <div>
+          <span class="build-badge badge-soon">◌ Coming Soon</span>
+          <div class="build-name">Finance App</div>
+          <p class="build-desc">Personal finance, simplified. Track spending, understand patterns, make better decisions — built on the same philosophy as KINETIQ: make the boring stuff feel worth doing.</p>
+          <div class="build-chips">
+            <span class="chip">React Native</span>
+            <span class="chip">Expo</span>
+            <span class="chip">Supabase</span>
+          </div>
+        </div>
+        <div class="build-link disabled" style="color:var(--muted)">⋯</div>
+      </div>
+
+      <div class="build-card reveal" style="background:transparent;border-style:dashed;display:flex;align-items:center;justify-content:center;text-align:center;padding:36px;flex-direction:column;gap:12px;">
+        <div style="font-size:32px">⚗️</div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600">More in the lab...</div>
+        <div style="font-size:14px;color:var(--muted)">Website builder · Data tools · Things yet unnamed</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── EXPERIENCE ── -->
+  <section id="experience">
+    <div class="section-tag">Story</div>
+    <div class="section-title reveal">The story so far.</div>
+    <div class="timeline">
+
+      <div class="timeline-item reveal">
+        <div class="timeline-period">2024 → Now</div>
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <div class="timeline-role">Principal Product Manager</div>
+          <div class="timeline-org">Digii</div>
+          <p class="timeline-desc">Leading product strategy across core user journeys. Defining the roadmap, working with engineering, design, and stakeholders to ship things that move the needle.</p>
+        </div>
+      </div>
+
+      <div class="timeline-item reveal">
+        <div class="timeline-period">2022 → 2024</div>
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <div class="timeline-role">Guest Lecturer — Power BI & Data Analytics</div>
+          <div class="timeline-org">Symbiosis Institute of Business Management, Pune</div>
+          <p class="timeline-desc">Taught data analytics and Power BI to MBA students for two consecutive winter semesters. Turned raw data theory into practical, decision-making skills.</p>
+        </div>
+      </div>
+
+      <div class="timeline-item reveal">
+        <div class="timeline-period">Prior</div>
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <div class="timeline-role">Data Analyst → Engineer → PM</div>
+          <div class="timeline-org">The pivot arc</div>
+          <p class="timeline-desc">Started as an engineer, moved through data analytics, and found my edge in product management — the one discipline that needs all three. Built things at every step.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── CREATOR ── -->
+  <section id="creator">
+    <div class="section-tag">On the Internet</div>
+    <div class="section-title reveal">The numbers don't lie.</div>
+    <div class="creator-grid">
+
+      <div class="creator-card wide reveal">
+        <div class="creator-handle">@kartik.fables</div>
+        <p class="creator-bio">Fitness, life, and the pursuit of hard things. Running marathons, sharing the grind, and the occasional deep thought at mile 18.</p>
+        <div class="social-links">
+          <a href="https://www.instagram.com/kartik.fables/" target="_blank" class="social-link">📸 Instagram</a>
+          <a href="https://x.com/k__rtik" target="_blank" class="social-link">𝕏 Twitter</a>
+          <a href="https://www.linkedin.com/in/kartik-jain5/" target="_blank" class="social-link">💼 LinkedIn</a>
+        </div>
+      </div>
+
+      <div class="creator-card reveal">
+        <div class="creator-icon">📈</div>
+        <div class="creator-num" data-counter="68">0</div>
+        <div class="creator-label">K Monthly Views</div>
+      </div>
+
+      <div class="creator-card reveal">
+        <div class="creator-icon">🚀</div>
+        <div class="creator-num">+622%</div>
+        <div class="creator-label">Reach Growth</div>
+      </div>
+
+      <div class="creator-card reveal">
+        <div class="creator-icon">👥</div>
+        <div class="creator-num" data-counter="37">0</div>
+        <div class="creator-label">K Accounts Reached</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── COLLAB ── -->
+  <section id="collab">
+    <div class="collab-inner">
+      <div class="section-tag" style="justify-content:center">Let's Work</div>
+      <div class="collab-title reveal">
+        Got something<br />worth <span class="grad">building?</span>
+      </div>
+      <p class="collab-sub reveal">I'm open to three kinds of conversations.</p>
+
+      <div class="collab-tracks">
+        <div class="track reveal">
+          <div class="track-icon">🏃</div>
+          <div class="track-title">Brands &amp; Collabs</div>
+          <p class="track-desc">Running, fitness, and lifestyle brands — let's create content and campaigns that resonate with real athletes.</p>
+        </div>
+        <div class="track reveal">
+          <div class="track-icon">💼</div>
+          <div class="track-title">PM Opportunities</div>
+          <p class="track-desc">If you're building something ambitious and need a PM who can ship, teach, and think in data — let's talk.</p>
+        </div>
+        <div class="track reveal">
+          <div class="track-icon">📊</div>
+          <div class="track-title">Learn Product &amp; Data</div>
+          <p class="track-desc">Aspiring PMs, analysts, or students — I've taught this stuff and I love talking shop. Reach out.</p>
+        </div>
+      </div>
+
+      <a href="mailto:kartikjain996@gmail.com" class="email-btn reveal">
+        Say hello → kartikjain996@gmail.com
+      </a>
+    </div>
+  </section>
+
+  <!-- ── FOOTER ── -->
+  <footer>
+    <div style="font-family:'Space Grotesk',sans-serif;font-weight:600">K<span style="color:var(--blue)">.</span>JAIN</div>
+    <div class="footer-links">
+      <a href="https://www.instagram.com/kartik.fables/" target="_blank">Instagram</a>
+      <a href="https://x.com/k__rtik" target="_blank">Twitter</a>
+      <a href="https://www.linkedin.com/in/kartik-jain5/" target="_blank">LinkedIn</a>
+      <a href="https://runquest-three.vercel.app" target="_blank">KINETIQ</a>
+    </div>
+    <div>Built by Kartik · 2025</div>
+  </footer>
+
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    // ── Cursor ──
+    const cursor = document.getElementById('cursor');
+    const ring   = document.getElementById('cursor-ring');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+    (function animCursor() {
+      rx += (mx - rx) * 0.12;
+      ry += (my - ry) * 0.12;
+      cursor.style.left = mx + 'px'; cursor.style.top = my + 'py';
+      cursor.style.transform = `translate(${mx}px, ${my}px) translate(-50%,-50%)`;
+      ring.style.transform  = `translate(${rx}px, ${ry}px) translate(-50%,-50%)`;
+      requestAnimationFrame(animCursor);
+    })();
+    document.querySelectorAll('a, button, .tag, .build-card, .track').forEach(el => {
+      el.addEventListener('mouseenter', () => { cursor.style.width='20px'; cursor.style.height='20px'; cursor.style.background='var(--teal)'; });
+      el.addEventListener('mouseleave', () => { cursor.style.width='12px'; cursor.style.height='12px'; cursor.style.background='var(--blue)'; });
+    });
+
+    // ── Nav scroll ──
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 60);
+    });
+
+    // ── Hero entrance ──
+    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+    tl.to('.orb', { opacity: 1, duration: 2, stagger: 0.3 })
+      .from('.hero-name .line span', { y: 100, opacity: 0, duration: 1, stagger: 0.12 }, '-=1.5')
+      .to('.hero-tag', { opacity: 1, y: 0, duration: 0.6 }, '-=0.6')
+      .to('.hero-sub', { opacity: 1, y: 0, duration: 0.6 }, '-=0.3')
+      .to('.hero-actions', { opacity: 1, y: 0, duration: 0.5 }, '-=0.2')
+      .to('.hero-stats', { opacity: 1, y: 0, duration: 0.5 }, '-=0.2');
+
+    // ── Counter animation (hero stats) ──
+    function animateCounter(el) {
+      const target = parseInt(el.getAttribute('data-target'));
+      gsap.fromTo(el, { textContent: 0 }, {
+        textContent: target, duration: 1.8, ease: 'power2.out',
+        snap: { textContent: 1 },
+        onUpdate() { el.textContent = Math.round(+el.textContent); }
+      });
+    }
+    document.querySelectorAll('.counter').forEach(el => {
+      ScrollTrigger.create({
+        trigger: el, once: true,
+        onEnter: () => animateCounter(el)
+      });
+    });
+
+    // ── Creator stat counters ──
+    document.querySelectorAll('[data-counter]').forEach(el => {
+      ScrollTrigger.create({
+        trigger: el, once: true,
+        onEnter: () => {
+          const target = parseInt(el.getAttribute('data-counter'));
+          gsap.fromTo(el, { textContent: 0 }, {
+            textContent: target, duration: 1.4, ease: 'power2.out',
+            snap: { textContent: 1 },
+            onUpdate() { el.textContent = Math.round(+el.textContent) + 'K'; }
+          });
+        }
+      });
+    });
+
+    // ── Scroll reveals ──
+    gsap.utils.toArray('.reveal').forEach((el, i) => {
+      gsap.fromTo(el,
+        { opacity: 0, y: 50 },
+        {
+          opacity: 1, y: 0, duration: 0.8, ease: 'power3.out',
+          scrollTrigger: { trigger: el, start: 'top 85%', once: true }
+        }
+      );
+    });
+
+    // ── Section title stagger ──
+    gsap.utils.toArray('.section-title').forEach(el => {
+      gsap.from(el, {
+        opacity: 0, y: 40, duration: 1, ease: 'power3.out',
+        scrollTrigger: { trigger: el, start: 'top 80%', once: true }
+      });
+    });
+
+    // ── Identity card hover tilt ──
+    document.querySelectorAll('.identity-card, .build-card').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const r = card.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width  - 0.5;
+        const y = (e.clientY - r.top)  / r.height - 0.5;
+        card.style.transform = `translateY(-6px) rotateY(${x*6}deg) rotateX(${-y*4}deg)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    });
+  </script>
+</body>
+</html>
