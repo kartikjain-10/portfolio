@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kartik Jain</title>
+  <meta name="description" content="Principal PM, builder, athlete, storyteller." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream:  #F7F4EF;
+      --paper:  #EEEBE4;
+      --ink:    #141210;
+      --mid:    #5A5550;
+      --faint:  #B0AAA2;
+      --rule:   #D8D3CB;
+      --blue:   #1A3BFF;
+      --red:    #D94F3D;
+    }
+
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body { background: var(--cream); color: var(--ink); font-family: 'Inter', sans-serif; overflow-x: hidden; }
+    a { color: inherit; text-decoration: none; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 28px 48px;
+      mix-blend-mode: multiply;
+      transition: padding 0.3s;
+    }
+    nav.solid {
+      background: var(--cream); mix-blend-mode: normal;
+      border-bottom: 1px solid var(--rule); padding: 18px 48px;
+    }
+    .nav-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px; font-weight: 700; letter-spacing: -0.3px;
+    }
+    .nav-links { display: flex; gap: 40px; align-items: center; }
+    .nav-links a { font-size: 13px; font-weight: 500; color: var(--mid); letter-spacing: 0.5px; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-contact {
+      font-size: 13px; font-weight: 600; letter-spacing: 0.5px;
+      border-bottom: 1.5px solid var(--ink); padding-bottom: 1px;
+      transition: opacity 0.2s;
+    }
+    .nav-contact:hover { opacity: 0.5; }
+
+    /* ── HERO ── */
+    #hero {
+      display: grid;
+      grid-template-columns: 52% 1fr;
+      min-height: 100vh;
+    }
+    .hero-photo {
+      position: relative; overflow: hidden;
+    }
+    .hero-photo img {
+      width: 100%; height: 100%; object-fit: cover; object-position: center top;
+      display: block;
+      filter: grayscale(8%) contrast(1.04);
+      transition: transform 8s ease;
+    }
+    .hero-photo:hover img { transform: scale(1.03); }
+    .hero-photo-caption {
+      position: absolute; bottom: 40px; left: 40px;
+      font-size: 11px; color: rgba(255,255,255,0.65);
+      letter-spacing: 2px; text-transform: uppercase; font-weight: 500;
+    }
+
+    .hero-right {
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 120px 64px 64px 64px;
+      background: var(--cream);
+    }
+    .hero-right-top { }
+    .hero-role {
+      font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--faint); font-weight: 500; margin-bottom: 32px;
+    }
+    .hero-headline {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(42px, 5vw, 72px);
+      line-height: 1.08; font-weight: 900;
+      letter-spacing: -1.5px;
+      margin-bottom: 32px;
+    }
+    .hero-headline em { font-style: italic; color: var(--mid); }
+    .hero-tagline {
+      font-size: 16px; color: var(--mid); line-height: 1.7;
+      max-width: 360px; margin-bottom: 48px;
+      font-weight: 300;
+    }
+    .hero-ctas { display: flex; gap: 16px; align-items: center; }
+    .cta-primary {
+      background: var(--ink); color: var(--cream);
+      padding: 14px 32px; font-size: 13px; font-weight: 600; letter-spacing: 0.5px;
+      border-radius: 2px; transition: background 0.2s, transform 0.2s;
+    }
+    .cta-primary:hover { background: var(--blue); transform: translateY(-2px); }
+    .cta-text {
+      font-size: 13px; font-weight: 500; color: var(--mid);
+      display: flex; align-items: center; gap: 8px;
+      border-bottom: 1px solid transparent; transition: border-color 0.2s, color 0.2s;
+    }
+    .cta-text:hover { color: var(--ink); border-color: var(--ink); }
+
+    .hero-right-bottom { }
+    .hero-stats {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+      border-top: 1px solid var(--rule);
+    }
+    .hero-stat {
+      padding: 24px 0; border-right: 1px solid var(--rule);
+    }
+    .hero-stat:last-child { border-right: none; padding-left: 24px; }
+    .hero-stat:nth-child(2) { padding-left: 24px; border-right: none; }
+    .hero-stat:nth-child(3) { padding-left: 0; border-right: 1px solid var(--rule); border-top: 1px solid var(--rule); }
+    .hero-stat:nth-child(4) { padding-left: 24px; border-top: 1px solid var(--rule); }
+    .stat-val {
+      font-family: 'Playfair Display', serif;
+      font-size: 36px; font-weight: 700; letter-spacing: -1px;
+      line-height: 1; margin-bottom: 4px;
+    }
+    .stat-key { font-size: 11px; color: var(--faint); letter-spacing: 1.5px; text-transform: uppercase; }
+
+    /* ── MARQUEE ── */
+    .marquee-wrap {
+      background: var(--ink); color: var(--cream);
+      overflow: hidden; padding: 18px 0;
+      border-top: 1px solid #222; border-bottom: 1px solid #222;
+    }
+    .marquee-track {
+      display: flex; gap: 0; white-space: nowrap;
+      animation: marquee 22s linear infinite;
+    }
+    .marquee-item {
+      font-size: 13px; letter-spacing: 2px; text-transform: uppercase; font-weight: 500;
+      padding: 0 40px; color: rgba(255,255,255,0.5);
+      display: flex; align-items: center; gap: 40px;
+    }
+    .marquee-item::after { content: '✦'; color: var(--blue); font-size: 10px; }
+    @keyframes marquee { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+    /* ── SHARED ── */
+    .section-num {
+      font-size: 11px; color: var(--faint); letter-spacing: 3px;
+      text-transform: uppercase; font-weight: 500; margin-bottom: 16px;
+    }
+    .reveal { opacity: 0; transform: translateY(32px); }
+
+    /* ── IDENTITY ── */
+    #identity {
+      display: grid; grid-template-columns: 1fr 2fr; gap: 80px;
+      padding: 120px 48px; background: var(--cream); border-top: 1px solid var(--rule);
+    }
+    .identity-left { }
+    .identity-label {
+      font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--faint); font-weight: 500; margin-bottom: 24px;
+    }
+    .identity-statement {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(28px, 3vw, 44px); font-weight: 700;
+      line-height: 1.2; letter-spacing: -0.8px;
+    }
+    .identity-statement em { font-style: italic; color: var(--mid); }
+    .identity-right { display: flex; flex-direction: column; gap: 40px; padding-top: 8px; }
+    .identity-para {
+      font-size: 17px; color: var(--mid); line-height: 1.8; font-weight: 300;
+      border-top: 1px solid var(--rule); padding-top: 40px;
+    }
+    .identity-para strong { color: var(--ink); font-weight: 600; }
+    .identity-tags { display: flex; flex-wrap: wrap; gap: 10px; }
+    .tag {
+      font-size: 12px; font-weight: 500; letter-spacing: 0.3px;
+      padding: 7px 16px; border: 1px solid var(--rule); border-radius: 100px;
+      color: var(--mid); transition: all 0.2s;
+    }
+    .tag:hover { border-color: var(--ink); color: var(--ink); background: var(--paper); }
+
+    /* ── BUILDS ── */
+    #builds {
+      padding: 120px 48px; background: var(--ink); color: var(--cream);
+    }
+    .builds-header {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-bottom: 64px; border-bottom: 1px solid #2A2A2A; padding-bottom: 32px;
+    }
+    .builds-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(40px, 5vw, 72px); font-weight: 900; letter-spacing: -2px; line-height: 1;
+    }
+    .builds-sub { font-size: 14px; color: rgba(255,255,255,0.35); max-width: 260px; text-align: right; line-height: 1.6; }
+
+    .build-item {
+      display: grid; grid-template-columns: 80px 1fr auto;
+      gap: 40px; align-items: start;
+      padding: 48px 0; border-bottom: 1px solid #1E1E1E;
+      transition: background 0.2s;
+    }
+    .build-item:last-child { border-bottom: none; }
+    .build-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 14px; color: rgba(255,255,255,0.2); padding-top: 6px;
+    }
+    .build-info { }
+    .build-status {
+      font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+      font-weight: 600; margin-bottom: 12px;
+    }
+    .status-live { color: #4DFFB8; }
+    .status-soon { color: #FFB347; }
+    .build-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 30px; font-weight: 700; letter-spacing: -0.5px;
+      margin-bottom: 12px; line-height: 1.1;
+    }
+    .build-desc { font-size: 15px; color: rgba(255,255,255,0.45); line-height: 1.7; max-width: 560px; font-weight: 300; }
+    .build-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+    .chip { font-size: 11px; padding: 4px 12px; border: 1px solid #2A2A2A; border-radius: 100px; color: rgba(255,255,255,0.3); letter-spacing: 0.3px; }
+    .build-arrow {
+      width: 56px; height: 56px; border: 1px solid #2A2A2A;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 20px; color: rgba(255,255,255,0.3);
+      transition: all 0.25s; flex-shrink: 0; margin-top: 4px;
+    }
+    .build-arrow:hover { border-color: var(--cream); color: var(--cream); transform: rotate(45deg); }
+    .build-arrow.none { cursor: default; }
+    .build-arrow.none:hover { border-color: #2A2A2A; color: rgba(255,255,255,0.3); transform: none; }
+
+    /* ── STORY ── */
+    #story {
+      padding: 120px 48px; background: var(--cream);
+      border-top: 1px solid var(--rule);
+    }
+    .story-header {
+      display: grid; grid-template-columns: 1fr 2fr; gap: 80px;
+      margin-bottom: 80px; align-items: end;
+    }
+    .story-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(40px, 4vw, 64px); font-weight: 900; letter-spacing: -2px; line-height: 1;
+    }
+    .story-intro { font-size: 16px; color: var(--mid); line-height: 1.7; font-weight: 300; }
+
+    .exp-list { display: flex; flex-direction: column; }
+    .exp-item {
+      display: grid; grid-template-columns: 200px 1fr;
+      gap: 48px; padding: 40px 0; border-top: 1px solid var(--rule);
+      transition: background 0.15s;
+    }
+    .exp-period { font-size: 13px; color: var(--faint); padding-top: 5px; font-weight: 400; }
+    .exp-right { }
+    .exp-role {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px; font-weight: 700; letter-spacing: -0.3px; margin-bottom: 4px;
+    }
+    .exp-org { font-size: 13px; color: var(--blue); font-weight: 500; letter-spacing: 0.3px; margin-bottom: 12px; }
+    .exp-desc { font-size: 15px; color: var(--mid); line-height: 1.7; font-weight: 300; max-width: 520px; }
+
+    /* ── INTERNET ── */
+    #internet {
+      padding: 120px 48px; background: var(--paper);
+      border-top: 1px solid var(--rule);
+    }
+    .internet-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+      background: var(--rule); border: 1px solid var(--rule); margin-top: 64px;
+    }
+    .inet-card {
+      background: var(--paper); padding: 40px 32px;
+      transition: background 0.2s;
+    }
+    .inet-card:hover { background: var(--cream); }
+    .inet-handle { font-size: 13px; color: var(--faint); margin-bottom: 16px; letter-spacing: 0.5px; }
+    .inet-val {
+      font-family: 'Playfair Display', serif;
+      font-size: 48px; font-weight: 700; letter-spacing: -2px; line-height: 1; margin-bottom: 6px;
+    }
+    .inet-key { font-size: 11px; color: var(--faint); letter-spacing: 1.5px; text-transform: uppercase; }
+    .inet-link-card {
+      background: var(--paper); padding: 40px 32px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .inet-link-card:hover { background: var(--cream); }
+    .inet-platform { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--faint); margin-bottom: 8px; }
+    .inet-url {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px; font-weight: 700; color: var(--ink); letter-spacing: -0.3px;
+    }
+    .inet-arrow { font-size: 24px; color: var(--faint); margin-top: 20px; transition: transform 0.2s, color 0.2s; }
+    .inet-link-card:hover .inet-arrow { transform: rotate(45deg); color: var(--ink); }
+
+    /* ── COLLAB ── */
+    #collab {
+      padding: 160px 48px; background: var(--ink); color: var(--cream);
+      display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start;
+    }
+    .collab-left { }
+    .collab-label { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: rgba(255,255,255,0.3); margin-bottom: 24px; }
+    .collab-headline {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(40px, 5vw, 72px); font-weight: 900; letter-spacing: -2px; line-height: 1.05;
+    }
+    .collab-headline em { font-style: italic; color: rgba(255,255,255,0.35); }
+    .collab-right { padding-top: 8px; }
+    .collab-tracks { display: flex; flex-direction: column; gap: 0; margin-bottom: 56px; }
+    .track {
+      padding: 28px 0; border-top: 1px solid #1E1E1E;
+      display: flex; justify-content: space-between; align-items: center;
+      transition: padding 0.2s;
+    }
+    .track:last-child { border-bottom: 1px solid #1E1E1E; }
+    .track-left { }
+    .track-icon { font-size: 20px; margin-bottom: 8px; }
+    .track-title { font-size: 17px; font-weight: 600; margin-bottom: 4px; }
+    .track-desc { font-size: 13px; color: rgba(255,255,255,0.35); line-height: 1.5; }
+    .track-arrow { font-size: 18px; color: rgba(255,255,255,0.2); flex-shrink: 0; margin-left: 24px; }
+    .email-cta {
+      display: inline-flex; align-items: center; gap: 12px;
+      font-size: 15px; font-weight: 600;
+      border-bottom: 1px solid rgba(255,255,255,0.3); padding-bottom: 4px;
+      transition: border-color 0.2s;
+    }
+    .email-cta:hover { border-color: var(--cream); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--ink); padding: 32px 48px;
+      border-top: 1px solid #1A1A1A;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; color: rgba(255,255,255,0.2);
+    }
+    .footer-name { font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 700; color: rgba(255,255,255,0.4); }
+    .footer-links { display: flex; gap: 28px; }
+    .footer-links a { color: rgba(255,255,255,0.2); transition: color 0.2s; }
+    .footer-links a:hover { color: rgba(255,255,255,0.6); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1024px) {
+      #hero { grid-template-columns: 1fr; min-height: auto; }
+      .hero-photo { height: 70vh; }
+      .hero-right { padding: 60px 32px; }
+      #identity { grid-template-columns: 1fr; gap: 40px; padding: 80px 32px; }
+      .story-header { grid-template-columns: 1fr; gap: 24px; }
+      .exp-item { grid-template-columns: 1fr; gap: 8px; }
+      .internet-grid { grid-template-columns: 1fr 1fr; }
+      #collab { grid-template-columns: 1fr; gap: 48px; padding: 80px 32px; }
+    }
+    @media (max-width: 640px) {
+      nav { padding: 20px 24px; }
+      nav.solid { padding: 14px 24px; }
+      .nav-links { display: none; }
+      #builds, #story, #internet, footer { padding: 80px 24px; }
+      .builds-header { flex-direction: column; align-items: flex-start; gap: 16px; }
+      .builds-sub { text-align: left; }
+      .build-item { grid-template-columns: 40px 1fr; }
+      .build-arrow { display: none; }
+      .internet-grid { grid-template-columns: 1fr; }
+      .hero-stats { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav id="nav">
+    <div class="nav-name">Kartik Jain</div>
+    <div class="nav-links">
+      <a href="#builds">Work</a>
+      <a href="#story">About</a>
+      <a href="#internet">Find me</a>
+      <a href="#collab" class="nav-contact">Let's talk →</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-photo">
+      <!-- Place your photo as kartik.jpg in this folder -->
+      <img src="kartik.jpg" alt="Kartik Jain" onerror="this.parentNode.style.background='linear-gradient(160deg,#1a1a2e,#2d1b1b)';this.style.display='none'" />
+      <div class="hero-photo-caption">kartik.fables · Bangalore</div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-right-top">
+        <div class="hero-role">Principal PM · Builder · Athlete</div>
+        <h1 class="hero-headline">
+          Ideas worth<br /><em>building.</em>
+        </h1>
+        <p class="hero-tagline">
+          I make apps people actually use, run races worth finishing, and tell the kind of stories that follow you home.
+        </p>
+        <div class="hero-ctas">
+          <a href="#builds" class="cta-primary">See my work</a>
+          <a href="#collab" class="cta-text">Let's work together →</a>
+        </div>
+      </div>
+      <div class="hero-right-bottom">
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <div class="stat-val">68K</div>
+            <div class="stat-key">Monthly Reach</div>
+          </div>
+          <div class="hero-stat">
+            <div class="stat-val">+622%</div>
+            <div class="stat-key">Reach Growth</div>
+          </div>
+          <div class="hero-stat">
+            <div class="stat-val">2yr</div>
+            <div class="stat-key">Teaching at Symbiosis</div>
+          </div>
+          <div class="hero-stat">
+            <div class="stat-val">5+</div>
+            <div class="stat-key">Apps Shipped</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-wrap">
+    <div class="marquee-track">
+      <span class="marquee-item">Principal Product Manager</span>
+      <span class="marquee-item">Marathon Runner</span>
+      <span class="marquee-item">App Builder</span>
+      <span class="marquee-item">Data Analyst</span>
+      <span class="marquee-item">Guest Lecturer</span>
+      <span class="marquee-item">Swimmer</span>
+      <span class="marquee-item">Poker Player</span>
+      <span class="marquee-item">Storyteller</span>
+      <span class="marquee-item">Principal Product Manager</span>
+      <span class="marquee-item">Marathon Runner</span>
+      <span class="marquee-item">App Builder</span>
+      <span class="marquee-item">Data Analyst</span>
+      <span class="marquee-item">Guest Lecturer</span>
+      <span class="marquee-item">Swimmer</span>
+      <span class="marquee-item">Poker Player</span>
+      <span class="marquee-item">Storyteller</span>
+    </div>
+  </div>
+
+  <!-- IDENTITY -->
+  <section id="identity">
+    <div class="identity-left reveal">
+      <div class="identity-label">01 — Who I am</div>
+      <div class="identity-statement">
+        At the intersection of <em>product,</em> data, and movement.
+      </div>
+    </div>
+    <div class="identity-right">
+      <p class="identity-para reveal">
+        He came from engineering, moved through data, arrived at product — each field handing him the vocabulary for the next. Code built the instinct for systems. Data built the instinct for measurement. <strong>Product is where both get used at the same time.</strong> Currently Principal PM at Digii, where the job is turning what users actually do into things worth building next.
+      </p>
+      <p class="identity-para reveal">
+        For two consecutive winters he walked into MBA classrooms at <strong>Symbiosis, Pune</strong> and tried to make data analytics feel less like a software skill and more like a way of thinking. Teaching, it turns out, is the hardest test of whether you actually understand something — a skeptical room finds every gap.
+      </p>
+      <div class="identity-tags reveal">
+        <span class="tag">🏃 Marathon Running</span>
+        <span class="tag">🏊 Swimming</span>
+        <span class="tag">⚽ Football</span>
+        <span class="tag">♟️ Chess</span>
+        <span class="tag">🃏 Poker</span>
+        <span class="tag">📊 Power BI</span>
+        <span class="tag">📱 React Native</span>
+        <span class="tag">🎤 Public Speaking</span>
+        <span class="tag">🛠️ Supabase</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUILDS -->
+  <section id="builds">
+    <div class="builds-header reveal">
+      <div>
+        <div class="section-num" style="color:rgba(255,255,255,0.25)">02 — Work</div>
+        <div class="builds-title">What I<br />build.</div>
+      </div>
+      <div class="builds-sub">Shipping real products, not side projects that die in draft.</div>
+    </div>
+
+    <div class="build-item reveal">
+      <div class="build-num">01</div>
+      <div class="build-info">
+        <div class="build-status status-live">● Live</div>
+        <div class="build-name">KINETIQ — The Hunter's Running App</div>
+        <p class="build-desc">A gamified running app where your pace earns you rank. Daily system quests, hunter progression from E-Rank to Shadow Monarch, AI coaching, Spotify BPM-matched playlists, and Strava sync. Built for athletes who treat training like a game worth winning.</p>
+        <div class="build-chips">
+          <span class="chip">React Native</span>
+          <span class="chip">Expo</span>
+          <span class="chip">Supabase</span>
+          <span class="chip">Groq AI</span>
+          <span class="chip">Spotify API</span>
+          <span class="chip">Strava API</span>
+        </div>
+      </div>
+      <a href="https://runquest-three.vercel.app" target="_blank" class="build-arrow" title="Open KINETIQ">↗</a>
+    </div>
+
+    <div class="build-item reveal">
+      <div class="build-num">02</div>
+      <div class="build-info">
+        <div class="build-status status-soon">◌ In Development</div>
+        <div class="build-name">Finance App</div>
+        <p class="build-desc">Personal finance, made usable. Track spending, understand patterns, make better decisions — the same philosophy as KINETIQ: make the boring stuff feel worth doing.</p>
+        <div class="build-chips">
+          <span class="chip">React Native</span>
+          <span class="chip">Expo</span>
+          <span class="chip">Supabase</span>
+        </div>
+      </div>
+      <div class="build-arrow none">⋯</div>
+    </div>
+
+    <div class="build-item reveal">
+      <div class="build-num">03</div>
+      <div class="build-info">
+        <div class="build-status" style="color:rgba(255,255,255,0.2)">◎ Up Next</div>
+        <div class="build-name">More in the lab</div>
+        <p class="build-desc">Website builder. Data tools. Things yet unnamed. If you're building something and need a PM who can also write the code — you know where to find me.</p>
+      </div>
+      <div class="build-arrow none" style="opacity:0.2">⋯</div>
+    </div>
+  </section>
+
+  <!-- STORY -->
+  <section id="story">
+    <div class="story-header">
+      <div class="reveal">
+        <div class="section-num">03 — Story</div>
+        <div class="story-title">The story<br />so far.</div>
+      </div>
+      <p class="story-intro reveal">Not every career is a line. Some are a descent — deeper into the same question, approached from different angles, with better tools each time. The question has always been the same: <em>what's actually happening here, and what should be done about it?</em></p>
+    </div>
+
+    <div class="exp-list">
+      <div class="exp-item reveal">
+        <div class="exp-period">2024 — Present</div>
+        <div class="exp-right">
+          <div class="exp-role">Principal Product Manager</div>
+          <div class="exp-org">Digii</div>
+          <p class="exp-desc">Product leadership at Digii means holding a hundred competing needs in tension and shipping the one that matters most right now. The edge over most PMs: he came from code and data. He's never the one in the room who can't read a query, can't explain why a feature takes three sprints, or has to take the engineer's word for it. That changes every conversation.</p>
+        </div>
+      </div>
+
+      <div class="exp-item reveal">
+        <div class="exp-period">2022 — 2024<br />Winter Semesters</div>
+        <div class="exp-right">
+          <div class="exp-role">Guest Lecturer — Power BI & Data Analytics</div>
+          <div class="exp-org">Symbiosis Institute of Business Management, Pune</div>
+          <p class="exp-desc">Two winters. MBA classrooms in Pune. Students who thought Power BI was about charts. He knew what they didn't yet: the tool is never the point — the question is. He tried to leave each cohort with something harder to unlearn than a software skill: the instinct to ask what the number is actually measuring before trusting what it says.</p>
+        </div>
+      </div>
+
+      <div class="exp-item reveal">
+        <div class="exp-period">The beginning</div>
+        <div class="exp-right">
+          <div class="exp-role">Engineer → Data Analyst → PM</div>
+          <div class="exp-org">The arc that made the rest possible</div>
+          <p class="exp-desc">Code first — because nothing teaches you systems like building one from scratch. Then data, because code alone doesn't tell you what it's doing to real people. Then product, because someone has to decide what to build in the first place. Each move was forward, toward the harder problem. By the time he arrived at product management, he'd already lived through everything that's usually invisible to PMs.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERNET -->
+  <section id="internet">
+    <div class="section-num reveal">04 — On the Internet</div>
+    <div class="story-title reveal" style="font-family:'Playfair Display',serif;font-size:clamp(36px,4vw,60px);font-weight:900;letter-spacing:-2px;margin-top:12px">
+      Find me anywhere.
+    </div>
+    <div class="internet-grid reveal">
+      <div class="inet-card">
+        <div class="inet-handle">@kartik.fables</div>
+        <div class="inet-val">68K</div>
+        <div class="inet-key">Monthly Views</div>
+      </div>
+      <div class="inet-card">
+        <div class="inet-handle">Last 30 days</div>
+        <div class="inet-val">+622%</div>
+        <div class="inet-key">Reach Growth</div>
+      </div>
+      <div class="inet-card">
+        <div class="inet-handle">Accounts reached</div>
+        <div class="inet-val">37K</div>
+        <div class="inet-key">Unique Reach</div>
+      </div>
+      <div class="inet-card">
+        <div class="inet-handle">Fitness · Life · Stories</div>
+        <div class="inet-val">66</div>
+        <div class="inet-key">Posts Shared</div>
+      </div>
+      <a href="https://www.instagram.com/kartik.fables/" target="_blank" class="inet-link-card">
+        <div>
+          <div class="inet-platform">Instagram</div>
+          <div class="inet-url">@kartik.fables</div>
+        </div>
+        <div class="inet-arrow">↗</div>
+      </a>
+      <a href="https://x.com/k__rtik" target="_blank" class="inet-link-card">
+        <div>
+          <div class="inet-platform">Twitter / X</div>
+          <div class="inet-url">@k__rtik</div>
+        </div>
+        <div class="inet-arrow">↗</div>
+      </a>
+      <a href="https://www.linkedin.com/in/kartik-jain5/" target="_blank" class="inet-link-card">
+        <div>
+          <div class="inet-platform">LinkedIn</div>
+          <div class="inet-url">kartik-jain5</div>
+        </div>
+        <div class="inet-arrow">↗</div>
+      </a>
+      <a href="https://runquest-three.vercel.app" target="_blank" class="inet-link-card">
+        <div>
+          <div class="inet-platform">App</div>
+          <div class="inet-url">KINETIQ</div>
+        </div>
+        <div class="inet-arrow">↗</div>
+      </a>
+    </div>
+  </section>
+
+  <!-- COLLAB -->
+  <section id="collab">
+    <div class="collab-left reveal">
+      <div class="collab-label">05 — Let's work</div>
+      <div class="collab-headline">
+        Got something<br />worth <em>building?</em>
+      </div>
+    </div>
+    <div class="collab-right">
+      <div class="collab-tracks">
+        <div class="track reveal">
+          <div class="track-left">
+            <div class="track-icon">🏃</div>
+            <div class="track-title">Brands & Running Collabs</div>
+            <p class="track-desc">Running, fitness, lifestyle. Real content with a real athlete — 37K reach and growing.</p>
+          </div>
+          <div class="track-arrow">→</div>
+        </div>
+        <div class="track reveal">
+          <div class="track-left">
+            <div class="track-icon">💼</div>
+            <div class="track-title">PM Opportunities</div>
+            <p class="track-desc">Building something ambitious and need a PM who can also write the code? Let's talk.</p>
+          </div>
+          <div class="track-arrow">→</div>
+        </div>
+        <div class="track reveal">
+          <div class="track-left">
+            <div class="track-icon">📊</div>
+            <div class="track-title">Learn Product & Data</div>
+            <p class="track-desc">Aspiring PMs, analysts, MBA students — I've taught this stuff and I love talking shop.</p>
+          </div>
+          <div class="track-arrow">→</div>
+        </div>
+      </div>
+      <a href="mailto:kartikjain996@gmail.com" class="email-cta reveal">
+        kartikjain996@gmail.com ↗
+      </a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-name">Kartik Jain</div>
+    <div class="footer-links">
+      <a href="https://www.instagram.com/kartik.fables/" target="_blank">Instagram</a>
+      <a href="https://x.com/k__rtik" target="_blank">Twitter</a>
+      <a href="https://www.linkedin.com/in/kartik-jain5/" target="_blank">LinkedIn</a>
+    </div>
+    <div>© 2025</div>
+  </footer>
+
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Nav on scroll
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => nav.classList.toggle('solid', window.scrollY > 80));
+
+    // Hero entrance
+    gsap.timeline({ defaults: { ease: 'power3.out' } })
+      .from('.hero-role',    { opacity: 0, y: 20, duration: 0.8 }, 0.3)
+      .from('.hero-headline',{ opacity: 0, y: 30, duration: 1 },   0.5)
+      .from('.hero-tagline', { opacity: 0, y: 20, duration: 0.8 }, 0.8)
+      .from('.hero-ctas',    { opacity: 0, y: 20, duration: 0.7 }, 1.0)
+      .from('.hero-stat',    { opacity: 0, y: 16, stagger: 0.1, duration: 0.6 }, 1.1)
+      .from('.hero-photo img', { scale: 1.06, duration: 1.8, ease: 'power2.out' }, 0);
+
+    // Scroll reveals
+    gsap.utils.toArray('.reveal').forEach(el => {
+      gsap.fromTo(el,
+        { opacity: 0, y: 40 },
+        { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out',
+          scrollTrigger: { trigger: el, start: 'top 88%', once: true }
+        }
+      );
+    });
+
+    // Marquee pause on hover
+    const track = document.querySelector('.marquee-track');
+    track.addEventListener('mouseenter', () => track.style.animationPlayState = 'paused');
+    track.addEventListener('mouseleave', () => track.style.animationPlayState = 'running');
+  </script>
+</body>
+</html>
