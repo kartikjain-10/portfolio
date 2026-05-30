@@ -2,7 +2,6 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 
 const suggestedPrompts = [
   "What products has Kartik built?",
-  "Tell me about Examination Management Systems.",
   "What is Kartik's Product Management philosophy?",
   "How does Kartik approach Product Leadership?",
   "Explain Timetable Automation.",
