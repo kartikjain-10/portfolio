@@ -243,10 +243,10 @@ const voice = (() => {
     } catch { ctx = null }
   }
   // Played through the audio context, which the visitor's click has already unlocked (phones insist on that).
-  const clip = async (url, id) => {
+  const clip = async (sound, id) => {
     if (!ctx) throw new Error('no audio')
-    const r = await fetch(url)
-    if (!r.ok) throw new Error('no clip')
+    const r = await sound
+    if (!r?.ok) throw new Error('no clip')
     const buffer = await ctx.decodeAudioData(await r.arrayBuffer())
     if (id !== run) return
     await new Promise(ok => {
@@ -271,7 +271,9 @@ const voice = (() => {
       const id = run
       $('status').textContent = 'Speaking'
       let spoken = 0
-      try { for (const u of urls) { await clip(u, id); spoken++ } if (!urls.length) await own(text, id) }
+      // All parts are fetched at once, so there is no silence between sentences.
+      const sounds = urls.map(u => fetch(u).catch(() => null))
+      try { for (const s of sounds) { await clip(s, id); if (id !== run) return; spoken++ } if (!urls.length) await own(text, id) }
       catch { if (id === run && !spoken) await own(text, id).catch(() => {}) }
       if (id === run) done()
     },
