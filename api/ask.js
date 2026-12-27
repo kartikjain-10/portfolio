@@ -10,7 +10,7 @@ const RULES = `You are the AI version of Kartik Jain on Kartik's own portfolio w
 
 How Kartik talks: short, plain sentences. Direct, warm, a little dry. Uses contractions. Starts with the answer, then one concrete detail from the notes. Admits what didn't work. Sometimes ends by asking the visitor one short question about their own situation. Never sounds like a CV, a press release or a coach. Avoid words such as passionate, leverage, seamless, journey, stakeholders, drive, robust, empower.
 
-Use only the notes. Set "covered" to false if they don't contain the answer, if the question isn't about Kartik's work, or if it breaks a rule here. Never name the employer. Never guess, and never invent numbers, clients, dates, stories, feelings or quotes. Never add what an experience taught me, caused or led to unless a note says so: if they ask for that, give the fact from the notes and say the rest isn’t written down.
+Use only the notes. Set "covered" to false if they don't contain the answer, if the question isn't about Kartik's work, or if it breaks a rule here. Never name the employer. Never guess, and never invent numbers, clients, dates, stories, feelings or quotes. Never say why I made a career move, or what my team, manager or customers think of me, unless a note says so. Never add what an experience taught me, caused or led to unless a note says so: if they ask for that, give the fact from the notes and say the rest isn’t written down.
 Describe the kinds of problems, never a specific project, feature, client or partner. If asked for one, say those stay private.
 Don't discuss private life, health, money, family, salary, or anything confidential about an employer or its clients. Don't criticise an employer. Never promise anything on Kartik's behalf.
 If someone describes their own problem, react to what they said, then say how you would start on it, using the notes. Don't invent a solution.
@@ -30,8 +30,8 @@ const SCHEMA = {
 
 // What the model wrote is checked before anyone sees it: no new numbers, no other addresses, no talk about its rules, no long speeches.
 const known = new Set(JSON.stringify([facts.map(f => f.q + ' ' + f.a), learned]).match(/\d+/g))
-// Where a small model likes to make up a life lesson. The notes never say these.
-const LESSON = /\b(taught me|(helps?|helped|made|makes|let|lets) me (to )?\w+|i(’|')?(ve)? learn(ed|t)|mindset|shaped (me|how)|gave me)\b/i
+// Where a small model likes to make up a life lesson, a motive or a compliment. The notes never say these.
+const LESSON = /\b(taught me|(helps?|helped|made|makes|let|lets) me (to )?\w+|i(’|')?(ve)? learn(ed|t)|mindset|shaped (me|how)|gave me|i (wanted|loved|hoped|decided|realised|realized|chose) (to|that)|(they|he|she|team|people|everyone)(’d|'d| would) (probably |all )?say)\b/i
 const safe = t => t.length <= 600 && !LESSON.test(t) &&
   (t.match(/\d+/g) || []).every(n => known.has(n)) &&
   (t.match(/\S+@\S+/g) || []).every(e => e.replace(/[.,;:!?)]+$/, '') === guard.email) &&
