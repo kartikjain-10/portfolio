@@ -31,7 +31,7 @@
   },
   {
    "id": "company",
-   "test": "\\b(revenue|arr|turnover|profit|funding|valuation|contract value|confidential|source code|vulnerabilit\\w*|security (issue|hole|bug)s?|unreleased|upcoming (feature|release|product)s?|(name|list|which|what)( \\w+){0,3} (clients?|customers?|universit\\w+|colleges?|schools|institutions)(?!.*(stud(y|ied)|attend|graduate))|names? of (his|your|the) (team|colleagues?|clients?|customers?)|(on|see|share) (the|his|your|their) roadmap)\\b",
+   "test": "\\b(revenue|arr|turnover|profit|funding|valuation|contract value|confidential|source code|vulnerabilit\\w*|security (issue|hole|bug)s?|unreleased|upcoming (feature|release|product)s?|(name|list|which|what)( \\w+){0,3} (clients?|customers?|universit\\w+|colleges?|schools|institutions)(?!.*(stud(y|ied)|attend|graduate))|names? of (his|your|the) (team|colleagues?|clients?|customers?)|(what( is|['’]?s)|see|share|show me) (.{0,12} )?(the|his|your|their) roadmap)\\b",
    "a": "That belongs to the company and its customers, so I’ll leave it out. I can tell you what kind of problem it was, and how I’d work on it.",
    "next": [
     "problems",

@@ -16,7 +16,7 @@ module.exports = async (req, res) => {
       }),
       signal: AbortSignal.timeout(20000),
     })
-    if (!r.ok) { console.error('groq voice', r.status); return res.status(502).end() }
+    if (!r.ok) { console.error('groq voice', r.status, (await r.text()).slice(0, 300)); return res.status(502).end() }
     res.setHeader('Content-Type', 'audio/wav')
     res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=2592000')
     res.status(200).send(Buffer.from(await r.arrayBuffer()))
