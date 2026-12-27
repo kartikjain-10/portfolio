@@ -1,0 +1,10 @@
+[
+ {"id": "design", "name": "Design", "color": "#e8743b", "r": 0.96, "hear": "Can we make this page look nicer?", "say": "Sit in on a customer call first. Then show me what’s actually wrong with it."},
+ {"id": "engineering", "name": "Engineering", "color": "#1f5a45", "r": 1.04, "hear": "This looks small. It isn’t.", "say": "Fine, show me why. Here’s the rule and here are the odd cases. Let’s agree what’s worth building first."},
+ {"id": "qa", "name": "QA", "color": "#6b3550", "r": 0.86, "hear": "The screen looks fine.", "say": "Is the total right? A good-looking screen with a wrong number is still wrong."},
+ {"id": "support", "name": "Support", "color": "#6c752c", "r": 0.9, "hear": "Same issue again. Third time.", "say": "Then it’s not a support issue any more, it’s mine. We may pause something new to fix it."},
+ {"id": "specialists", "name": "Product specialists", "color": "#3b7890", "r": 0.98, "hear": "I’m setting this up by hand every time.", "say": "You shouldn’t have to. Let’s give you a tool, so you’re not waiting for me."},
+ {"id": "success", "name": "Customer success", "color": "#e2938a", "r": 0.98, "hear": "We launched it. They stopped using it.", "say": "Then we’re not done. Let’s find out what they went back to."},
+ {"id": "business", "name": "Business", "color": "#23497a", "r": 0.94, "hear": "This customer needs it now.", "say": "Put it next to everything else on the roadmap. If it goes first, we both see what moves back."},
+ {"id": "marketing", "name": "Marketing", "color": "#e5a52b", "r": 0.92, "hear": "What do I say about this release?", "say": "Don’t list the features. Tell people what they can stop doing on Monday."}
+]

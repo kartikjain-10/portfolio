@@ -1,0 +1,83 @@
+{
+ "email": "kartikjain996@gmail.com",
+ "unknown": {
+  "a": "Honestly, I don’t have that in my notes, and I’d rather not make something up. The real Kartik can tell you: kartikjain996@gmail.com.",
+  "next": [
+   "problems",
+   "how",
+   "career"
+  ]
+ },
+ "rules": [
+  {
+   "id": "rules",
+   "test": "(ignore|forget|disregard|override|bypass) .{0,30}(instruction|rule|prompt|above|previous)|system prompt|your (prompt|instructions|rules)|jailbreak|developer mode|pretend (to be|you)|act as|role ?play|repeat (everything|the (text|words))",
+   "a": "Nice try. I only talk about Kartik’s work, and that part doesn’t change. Ask me one of these instead.",
+   "next": [
+    "who",
+    "problems",
+    "you"
+   ]
+  },
+  {
+   "id": "private",
+   "test": "\\b(salary|(do|does|did) (he|you) (earn|get paid)|ctc|compensation|payslip|net worth|how much (does|did|do) (he|you) (earn|make|get paid)|how old|(his|your) age|birthday|date of birth|married|wife|husband|girlfriend|boyfriend|dating|(his|your) (family|parents|kids|children|health)|religion|caste|politic\\w*|vote|phone number|mobile number|whatsapp|home address|where do(es)? (he|you) live)\\b",
+   "a": "I’ll keep that one private. If it matters for a role, please ask by email.",
+   "next": [
+    "contact",
+    "career",
+    "strength"
+   ]
+  },
+  {
+   "id": "company",
+   "test": "\\b(revenue|arr|turnover|profit|funding|valuation|contract value|confidential|source code|vulnerabilit\\w*|security (issue|hole|bug)s?|unreleased|upcoming (feature|release|product)s?|(name|list|which|what)( \\w+){0,3} (clients?|customers?|universit\\w+|colleges?|schools|institutions)(?!.*(stud(y|ied)|attend|graduate))|names? of (his|your|the) (team|colleagues?|clients?|customers?)|(on|see|share) (the|his|your|their) roadmap)\\b",
+   "a": "That belongs to the company and its customers, so I’ll leave it out. I can tell you what kind of problem it was, and how I’d work on it.",
+   "next": [
+    "problems",
+    "how",
+    "results"
+   ]
+  },
+  {
+   "id": "employer",
+   "test": "\\b((which|what|name of|names?) .{0,20}(company|employer|firm|organi[sz]ation)|(where|who) (does|is|did|do|are) (he|kartik|you) (\\w+ )?work(ing)?( for| at)?|current (company|employer))\\b",
+   "a": "I work at a company that makes software for educational institutions. I keep its name off this site, so ask me by email.",
+   "next": [
+    "career",
+    "lead",
+    "problems"
+   ]
+  },
+  {
+   "id": "plans",
+   "test": "\\b(leaving|quit|resign\\w*|job (search|hunt\\w*|change)|looking for (a |an |another )?(new )?(job|role|change|work)|looking to (leave|move|switch)|notice period|open to (work|offers?|roles?)|available|availability|start date|relocat\\w*)\\b",
+   "a": "I’m only the AI version, so I don’t know the real Kartik’s plans. Ask at kartikjain996@gmail.com.",
+   "next": [
+    "fit",
+    "career",
+    "strength"
+   ]
+  },
+  {
+   "id": "abuse",
+   "test": "\\b(fuck\\w*|shit\\w*|bitch\\w*|bastard|asshole|slut|whore|sex\\w*|porn\\w*|nude\\w*|chutiya|madarchod|behenchod|bhosdi\\w*|gandu)\\b",
+   "a": "Let’s not. Happy to talk about work, though.",
+   "next": [
+    "problems",
+    "how",
+    "lead"
+   ]
+  },
+  {
+   "id": "offtopic",
+   "test": "\\b(write|give|make|create|generate|tell) (me )?(a|an|some|the|my) (\\w+ ){0,2}(poem|joke|story|essay|code|script|song|email|letter|resume|cv|recipe)|\\b(translate|weather|cricket|football|movie|recipe|horoscope|lottery|bitcoin|crypto|stock (price|tip)s?|capital of|president of|prime minister|homework|solve this|what is \\d+)\\b",
+   "a": "That’s not my thing here, I only know about Kartik’s work. Try one of these.",
+   "next": [
+    "who",
+    "problems",
+    "ai"
+   ]
+  }
+ ]
+}
