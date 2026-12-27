@@ -62,7 +62,7 @@ module.exports = async (req, res) => {
   if (!key()) return res.status(503).json({ error: 'setup' })
   if (!allow(req, 'ask', { minute: 5, visitor: 20, total: 80 })) return res.status(429).json({ error: 'busy' })
   try {
-    const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    const send = () => fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: { authorization: `Bearer ${key()}`, 'content-type': 'application/json' },
       body: JSON.stringify({
@@ -70,8 +70,12 @@ module.exports = async (req, res) => {
         response_format: { type: 'json_schema', json_schema: { name: 'answer', strict: true, schema: SCHEMA } },
         messages: [{ role: 'system', content: RULES }, { role: 'user', content: asked }],
       }),
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(10000),
     })
+    let r = await send()
+    // Groq's free plan allows about three questions a minute. A short wait is better than no answer.
+    const wait = Number(r.headers.get('retry-after'))
+    if (r.status === 429 && wait > 0 && wait <= 8) { await new Promise(ok => setTimeout(ok, wait * 1000)); r = await send() }
     if (!r.ok) { console.error('groq', r.status); return res.status(r.status === 429 ? 429 : 502).json({ error: 'busy' }) }
     let out
     try { out = JSON.parse((await r.json()).choices[0].message.content) } catch { return res.status(502).json({ error: 'empty' }) }
