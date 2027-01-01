@@ -5,12 +5,17 @@ const crypto = require('crypto')
 const hits = new Map()
 let day = '', used = {}
 
-exports.key = () => process.env.GROQ_API_KEY || process.env.OPENAI_API_KEY
+// Previews never use the key, so a forgotten test link can't spend the live site's allowance.
+exports.key = () => process.env.VERCEL_ENV === 'preview' ? '' : process.env.GROQ_API_KEY || process.env.OPENAI_API_KEY
 
+// Only the site's own pages may ask. Other addresses of the same project, such as old deployments, are refused.
+const HOSTS = new Set(['kartik-product.vercel.app', 'portfolio-xi-gilt-35.vercel.app', process.env.VERCEL_PROJECT_PRODUCTION_URL].filter(Boolean))
 exports.sameSite = req => {
+  const site = req.headers['sec-fetch-site']
+  if (!HOSTS.has(req.headers.host) || (site && site !== 'same-origin')) return false
   const from = req.headers.origin || req.headers.referer
-  if (!from) return req.headers['sec-fetch-site'] === 'same-origin'
-  try { return new URL(from).host === (req.headers['x-forwarded-host'] || req.headers.host) } catch { return false }
+  if (!from) return site === 'same-origin'
+  try { return new URL(from).host === req.headers.host } catch { return false }
 }
 
 exports.allow = (req, kind, { minute, visitor, total }) => {

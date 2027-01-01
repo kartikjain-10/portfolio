@@ -1,9 +1,11 @@
 // GET /api/speak?text=...&sig=... -> audio. Cached, so a repeated answer is only made once.
-const { key, allow, signed } = require('./_guard')
+const { key, sameSite, allow, signed } = require('./_guard')
 
 module.exports = async (req, res) => {
   const { text = '', sig = '' } = req.query
   if (req.method !== 'GET') return res.status(405).end()
+  // An extra parameter would get past the cache and pay for the same clip again.
+  if (!sameSite(req) || Object.keys(req.query).some(k => k !== 'text' && k !== 'sig')) return res.status(403).end()
   if (typeof text !== 'string' || !text || text.length > 200 || !key() || !signed(text, sig)) return res.status(403).end()
   if (!allow(req, 'speak', { minute: 12, visitor: 40, total: 90 })) return res.status(429).end()
   try {
@@ -19,7 +21,7 @@ module.exports = async (req, res) => {
     if (!r.ok) {
       const why = (await r.json().catch(() => ({}))).error?.code || r.status
       console.error('groq voice', why)
-      return res.status(502).json({ error: String(why).slice(0, 60) })
+      return res.status(502).json({ error: 'voice' })
     }
     res.setHeader('Content-Type', 'audio/wav')
     res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=2592000')

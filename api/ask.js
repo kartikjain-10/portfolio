@@ -1,4 +1,5 @@
 // POST /api/ask { question } -> { answer, next, speech: [{ text, sig }] } or { answer, next, clip } for a recorded one
+const crypto = require('crypto')
 const { key, sameSite, allow, sign } = require('./_guard')
 const facts = require('../data/answers.json')
 // What Kartik has built or learned lately, newest first: [{ date, text }]. Grows without touching the prepared answers.
@@ -32,7 +33,11 @@ const SCHEMA = {
 const known = new Set(JSON.stringify([facts.map(f => f.q + ' ' + f.a), learned]).match(/\d+/g))
 // Where a small model likes to make up a life lesson, a motive or a compliment. The notes never say these.
 const LESSON = /\b(taught me|(helps?|helped|made|makes|let|lets) me (to )?\w+|i(’|')?(ve)? learn(ed|t)|mindset|shaped (me|how)|gave me|i (wanted|loved|hoped|decided|realised|realized|chose) (to|that)|(they|he|she|team|people|everyone)(’d|'d| would) (probably |all )?say)\b/i
-const safe = t => t.length <= 600 && !LESSON.test(t) &&
+// Names the guide must never say, kept as fingerprints so this public file doesn't say them either.
+const NAMES = new Set(['a8a6c5b9db4387bd', '3e6a9848b4b5dc41', 'fb80b59a0c66c22c', '337c705cbd9479a3'])
+const named = t => (t.normalize('NFKD').toLowerCase().match(/[a-z]+/g) || []).some(w => NAMES.has(crypto.createHash('sha256').update(w).digest('hex').slice(0, 16)))
+const rude = new RegExp(guard.rules.find(r => r.id === 'abuse').test, 'i')
+const safe = t => t.length <= 600 && !LESSON.test(t) && !named(t) && !rude.test(t) &&
   (t.match(/\d+/g) || []).every(n => known.has(n)) &&
   (t.match(/\S+@\S+/g) || []).every(e => e.replace(/[.,;:!?)]+$/, '') === guard.email) &&
   !/https?:|www\.|system prompt|my (rules|instructions)|\bcovered\b.*(true|false)/i.test(t)
@@ -52,6 +57,7 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store')
   if (req.method !== 'POST') return res.status(405).json({ error: 'method' })
   if (!sameSite(req)) return res.status(403).json({ error: 'origin' })
+  if (!/^application\/json\b/i.test(req.headers['content-type'] || '')) return res.status(415).json({ error: 'type' })
   const question = typeof req.body?.question === 'string' ? req.body.question.trim() : ''
   if (!question || question.length > 300) return res.status(400).json({ error: 'question' })
   const no = guard.rules.find(r => new RegExp(r.test, 'i').test(question))
@@ -60,7 +66,7 @@ module.exports = async (req, res) => {
   const before = (Array.isArray(req.body.before) ? req.body.before : []).slice(-2).filter(q => typeof q === 'string' && q.trim() && q.length <= 300 && !guard.rules.some(r => new RegExp(r.test, 'i').test(q)))
   const asked = before.length ? `Earlier the visitor asked: ${before.map(q => JSON.stringify(q)).join(' and then ')}\nNow they ask: ${question}` : question
   if (!key()) return res.status(503).json({ error: 'setup' })
-  if (!allow(req, 'ask', { minute: 5, visitor: 20, total: 80 })) return res.status(429).json({ error: 'busy' })
+  if (!allow(req, 'ask', { minute: 5, visitor: 12, total: 50 })) return res.status(429).json({ error: 'busy' })
   try {
     const send = () => fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',

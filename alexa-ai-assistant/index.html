@@ -275,13 +275,6 @@ Deno.serve(async (req) =&gt; {
     <li><a href="https://www.instagram.com/kartik.fables/">@kartik.fables</a></li>
   </ul>
 </div></footer>
-<script>
-document.querySelectorAll(".copy").forEach((button) => button.addEventListener("click", async () => {
-  const code = button.parentElement.querySelector("code");
-  try { await navigator.clipboard.writeText(code.textContent); button.textContent = "Copied"; }
-  catch { getSelection().selectAllChildren(code); button.textContent = "Selected, now copy"; }
-  setTimeout(() => { button.textContent = "Copy"; }, 2500);
-}));
-</script>
+<script src="/alexa-ai-assistant/guide.js"></script>
 </body>
 </html>
