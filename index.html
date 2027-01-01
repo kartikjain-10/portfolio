@@ -28,6 +28,7 @@
     <a href="#team"><span>Team</span></a>
     <a href="#experience"><span>Path</span></a>
     <a href="#problems">Problems</a>
+    <a href="#projects">Projects</a>
     <a href="#contact">Contact</a>
   </nav>
 </header>
@@ -40,7 +41,10 @@
   <div class="view">
     <div class="base" id="base">
       <p>Kartik Jain, principal product manager</p>
-      <button class="button" type="button" data-ask>Ask me anything about work</button>
+      <div class="actions">
+        <a class="button light" href="#projects">See my projects</a>
+        <button class="button" type="button" data-ask>Ask me anything about work</button>
+      </div>
     </div>
     <div class="talk" id="talk">
       <p class="them">So what do you actually do?</p>
@@ -80,6 +84,16 @@
       <li><button type="button">A second kind of customer</button><div><div><p class="sign">It worked for the first market. The second one uses different words for everything.</p><p>I protect the shared core and change the words and steps people actually see.</p></div></div></li>
     </ol>
     <p class="quiet">The real projects stay private. This is what they have in common.</p>
+  </div>
+</section>
+
+<!-- To add a project: copy one <li>, and add its drawing to projectPictures in pictures.js, in the same order. -->
+<section class="projects" id="projects">
+  <div class="view" id="work">
+    <h2>My own projects</h2>
+    <ol id="built">
+      <li><a href="/alexa-ai-assistant"><b>Turn your Alexa into an AI assistant</b><span>I wanted an Alexa I could talk to properly. Here’s every step, with the code.</span><i>Read the guide</i></a></li>
+    </ol>
   </div>
 </section>
 
