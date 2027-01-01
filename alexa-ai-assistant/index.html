@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turn your Alexa into an AI assistant | Kartik Jain</title>
+<meta name="description" content="A free, step-by-step guide to a real back-and-forth conversation with an AI on the Echo you already own. All the code is ready to copy.">
+<meta name="author" content="Kartik Jain">
+<meta name="theme-color" content="#cd492b">
+<link rel="canonical" href="https://kartik-product.vercel.app/alexa-ai-assistant">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Turn your Alexa into an AI assistant">
+<meta property="og:description" content="A free, step-by-step guide to a real back-and-forth conversation with an AI on the Echo you already own. All the code is ready to copy.">
+<meta property="og:url" content="https://kartik-product.vercel.app/alexa-ai-assistant">
+<meta property="og:image" content="https://kartik-product.vercel.app/alexa-ai-assistant/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23b53d2f'/%3E%3Cpath d='M10 7v18M22 7l-11 9 11 9' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preload" href="/assets/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/alexa-ai-assistant/guide.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Turn your Alexa into an AI assistant","description":"A free, step-by-step guide to a real back-and-forth conversation with an AI on the Echo you already own. All the code is ready to copy.","datePublished":"2026-12-26","image":"https://kartik-product.vercel.app/alexa-ai-assistant/share.jpg","mainEntityOfPage":"https://kartik-product.vercel.app/alexa-ai-assistant","author":{"@type":"Person","name":"Kartik Jain","jobTitle":"Principal Product Manager","url":"https://kartik-product.vercel.app/","sameAs":["https://www.linkedin.com/in/kartik-jain5/","https://www.instagram.com/kartik.product/","https://www.instagram.com/kartik.fables/"]}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<header class="hero">
+  <a class="home" href="/">Kartik Jain</a>
+  <div>
+    <div class="words">
+      <h1>Turn your Alexa into an AI assistant</h1>
+      <p class="lead">Say “Alexa, open my jarvis” and have a real back-and-forth conversation with an AI, on the Echo you already own.</p>
+      <p class="by">By Kartik Jain, <time datetime="2026-12-26">26 December 2026</time></p>
+    </div>
+    <img src="/alexa-ai-assistant/computer.webp" width="1200" height="860" alt="">
+  </div>
+</header>
+<main id="main">
+<h2 id="what-you-will-build">What you will build</h2>
+<p>Alexa hears you and sends your words to a small function on Supabase. The function asks an AI on Groq and sends the answer back, and Alexa speaks it. It remembers the last few things you said until you close it.</p>
+<p>This starter version does the talking. It doesn’t read your calendar, open other apps or know live news.</p>
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li>An Echo, or the Alexa app on your phone</li>
+<li>The Amazon account that your Echo uses</li>
+<li>A free <a href="https://supabase.com/dashboard">Supabase</a> account</li>
+<li>A free <a href="https://console.groq.com">Groq</a> account</li>
+<li>A laptop</li>
+</ul>
+<p>The free plans of all three are enough for personal use. You don’t need to write any code.</p>
+<h2 id="step-1-get-your-ai-key">Step 1: Get your AI key</h2>
+<ol>
+<li>Sign in at <a href="https://console.groq.com">console.groq.com</a> and open <strong>API Keys</strong>.</li>
+<li>Create a key and copy it somewhere safe. Treat it like a password: don’t post it, send it or show it in a video.</li>
+</ol>
+<h2 id="step-2-create-the-alexa-skill">Step 2: Create the Alexa skill</h2>
+<ol>
+<li>Open the <a href="https://developer.amazon.com/alexa/console/ask">Alexa developer console</a> and sign in with <strong>the same Amazon account as your Echo</strong>.</li>
+<li>Choose <strong>Create Skill</strong> and give it any name.</li>
+<li>Pick the language your Echo uses, such as <strong>English (IN)</strong>.</li>
+<li>Choose the <strong>Custom</strong> model, <strong>Provision your own</strong> for hosting, and <strong>Start from Scratch</strong>.</li>
+<li>Open <strong>Interaction Model &gt; JSON Editor</strong>, replace everything with the <a href="#voice-model">voice model</a> at the end of this guide, and save.</li>
+<li>Open <strong>Endpoint</strong> and copy <strong>Your Skill ID</strong>. It starts with <code>amzn1.ask.skill</code>.</li>
+</ol>
+<p>Older tutorials tell you to choose Alexa-hosted. <a href="https://developer.amazon.com/en-IN/docs/alexa/ask-overviews/deprecated-features.html">Amazon stopped offering that for new skills on 8 December 2026</a>, so this guide uses Supabase.</p>
+<h2 id="step-3-put-the-code-on-supabase">Step 3: Put the code on Supabase</h2>
+<ol>
+<li>In the <a href="https://supabase.com/dashboard">Supabase dashboard</a>, create a new project.</li>
+<li>Open <strong>Edge Functions</strong>, then <strong>Deploy a new function &gt; Via Editor</strong>.</li>
+<li>Name it <code>alexa</code>, delete the sample code, paste <a href="#code">the code</a> from this guide, and choose <strong>Deploy function</strong>.</li>
+<li>In the function’s settings, turn <strong>Verify JWT</strong> off. Alexa can’t send a Supabase login, so the code checks your Skill ID instead.</li>
+<li>In the Edge Functions <strong>Secrets</strong> page, add these two:</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GROQ_API_KEY</code></td>
+<td>Your key from step 1</td>
+</tr>
+<tr>
+<td><code>SKILL_ID</code></td>
+<td>Your Skill ID from step 2</td>
+</tr>
+</tbody></table>
+<h2 id="step-4-connect-the-two">Step 4: Connect the two</h2>
+<ol>
+<li>Back in the Alexa console, open <strong>Endpoint</strong> and choose <strong>HTTPS</strong>.</li>
+<li>In <strong>Default Region</strong>, paste your function’s address: <code>https://YOUR_PROJECT_ID.supabase.co/functions/v1/alexa</code></li>
+<li>For the certificate, choose the option that says your endpoint is <strong>a sub-domain of a domain that has a wildcard certificate</strong>.</li>
+<li>Save, then choose <strong>Build Skill</strong> and wait for it to finish.</li>
+</ol>
+<h2 id="step-5-talk-to-it">Step 5: Talk to it</h2>
+<ol>
+<li>Open the <strong>Test</strong> tab and change <strong>Off</strong> to <strong>Development</strong>.</li>
+<li>Type <code>open my jarvis</code>. You should get “Hi, I’m ready.”</li>
+<li>Ask something, such as <code>why is the sky blue</code>.</li>
+<li>Now say it to your Echo: <strong>“Alexa, open my jarvis.”</strong></li>
+</ol>
+<p>Say “stop” when you are done. The skill stays private to your Amazon account, and you don’t need to publish it.</p>
+<h2 id="code">The code</h2>
+<p>Paste all of this into the Supabase editor in step 3. You don’t need to change anything. To give your assistant a different character, edit the text after <code>PERSONALITY</code>.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code class="language-ts">// Alexa talks to this function, and this function talks to Groq&#39;s free AI.
+const GROQ_API_KEY = Deno.env.get(&quot;GROQ_API_KEY&quot;);
+const SKILL_ID = Deno.env.get(&quot;SKILL_ID&quot;);
+
+const PERSONALITY =
+  &quot;You are a friendly voice assistant on a smart speaker in India. &quot; +
+  &quot;Answer in one to three short spoken sentences. No lists, no symbols, no links. &quot; +
+  &quot;You can&#39;t see live news, prices or the weather, so say so when asked.&quot;;
+
+// Builds a reply. When keepListening is true, Alexa waits for the next sentence.
+function say(text: string, keepListening = true, history: unknown[] = []) {
+  return Response.json({
+    version: &quot;1.0&quot;,
+    sessionAttributes: { history },
+    response: {
+      outputSpeech: { type: &quot;PlainText&quot;, text },
+      shouldEndSession: !keepListening,
+      ...(keepListening &amp;&amp; {
+        reprompt: { outputSpeech: { type: &quot;PlainText&quot;, text: &quot;Anything else?&quot; } },
+        directives: [{
+          type: &quot;Dialog.ElicitSlot&quot;,
+          slotToElicit: &quot;query&quot;,
+          updatedIntent: {
+            name: &quot;ChatIntent&quot;,
+            confirmationStatus: &quot;NONE&quot;,
+            slots: { query: { name: &quot;query&quot;, confirmationStatus: &quot;NONE&quot; } },
+          },
+        }],
+      }),
+    },
+  });
+}
+
+async function askAI(messages: unknown[]) {
+  const res = await fetch(&quot;https://api.groq.com/openai/v1/chat/completions&quot;, {
+    method: &quot;POST&quot;,
+    headers: { Authorization: `Bearer ${GROQ_API_KEY}`, &quot;Content-Type&quot;: &quot;application/json&quot; },
+    body: JSON.stringify({
+      model: &quot;openai/gpt-oss-120b&quot;,
+      reasoning_effort: &quot;low&quot;,
+      include_reasoning: false,
+      max_completion_tokens: 600,
+      messages: [{ role: &quot;system&quot;, content: PERSONALITY }, ...messages],
+    }),
+    signal: AbortSignal.timeout(6000), // Alexa gives up after 8 seconds.
+  });
+  if (res.status === 429) return &quot;I&#39;ve used up my free AI limit for now. Try again in a minute.&quot;;
+  if (!res.ok) throw new Error(`Groq ${res.status}: ${await res.text()}`);
+  const answer = (await res.json()).choices[0].message.content ?? &quot;&quot;;
+  return answer.replace(/[*_#`]/g, &quot;&quot;).trim() || &quot;I don&#39;t have an answer for that.&quot;;
+}
+
+Deno.serve(async (req) =&gt; {
+  const body = await req.json().catch(() =&gt; null);
+  const caller = body?.context?.System?.application?.applicationId;
+  if (!SKILL_ID || caller !== SKILL_ID) return new Response(&quot;Not allowed&quot;, { status: 403 });
+
+  const { type, intent } = body.request;
+  if (type === &quot;SessionEndedRequest&quot;) return Response.json({ version: &quot;1.0&quot;, response: {} });
+  if (type === &quot;LaunchRequest&quot;) return say(&quot;Hi, I&#39;m ready. What do you want to know?&quot;);
+
+  const name = intent?.name;
+  if ([&quot;AMAZON.StopIntent&quot;, &quot;AMAZON.CancelIntent&quot;, &quot;AMAZON.NavigateHomeIntent&quot;].includes(name)) {
+    return say(&quot;Bye.&quot;, false);
+  }
+
+  const history = body.session?.attributes?.history ?? [];
+  if (name === &quot;AMAZON.HelpIntent&quot;) return say(&quot;Ask me anything, or say stop.&quot;, true, history);
+
+  const question = intent?.slots?.query?.value;
+  if (!question) return say(&quot;Sorry, say that again?&quot;, true, history);
+
+  const messages = [...history, { role: &quot;user&quot;, content: question }];
+  try {
+    const answer = await askAI(messages);
+    return say(answer, true, [...messages, { role: &quot;assistant&quot;, content: answer }].slice(-8));
+  } catch (error) {
+    console.error(error);
+    return say(&quot;My brain didn&#39;t answer in time. Ask me again.&quot;, true, history);
+  }
+});
+</code></pre></div>
+<h2 id="voice-model">The voice model</h2>
+<p>Paste this into the JSON Editor in step 2. To use another name, change <code>my jarvis</code> to any two or more simple words in small letters.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code class="language-json">{
+  &quot;interactionModel&quot;: {
+    &quot;languageModel&quot;: {
+      &quot;invocationName&quot;: &quot;my jarvis&quot;,
+      &quot;intents&quot;: [
+        { &quot;name&quot;: &quot;AMAZON.CancelIntent&quot;, &quot;samples&quot;: [] },
+        { &quot;name&quot;: &quot;AMAZON.HelpIntent&quot;, &quot;samples&quot;: [] },
+        { &quot;name&quot;: &quot;AMAZON.StopIntent&quot;, &quot;samples&quot;: [] },
+        { &quot;name&quot;: &quot;AMAZON.NavigateHomeIntent&quot;, &quot;samples&quot;: [] },
+        { &quot;name&quot;: &quot;AMAZON.FallbackIntent&quot;, &quot;samples&quot;: [] },
+        {
+          &quot;name&quot;: &quot;ChatIntent&quot;,
+          &quot;slots&quot;: [{ &quot;name&quot;: &quot;query&quot;, &quot;type&quot;: &quot;AMAZON.SearchQuery&quot;, &quot;samples&quot;: [&quot;{query}&quot;] }],
+          &quot;samples&quot;: [&quot;about {query}&quot;, &quot;talk about {query}&quot;, &quot;tell me about {query}&quot;]
+        }
+      ],
+      &quot;types&quot;: []
+    },
+    &quot;dialog&quot;: {
+      &quot;delegationStrategy&quot;: &quot;SKILL_RESPONSE&quot;,
+      &quot;intents&quot;: [
+        {
+          &quot;name&quot;: &quot;ChatIntent&quot;,
+          &quot;confirmationRequired&quot;: false,
+          &quot;prompts&quot;: {},
+          &quot;slots&quot;: [
+            {
+              &quot;name&quot;: &quot;query&quot;,
+              &quot;type&quot;: &quot;AMAZON.SearchQuery&quot;,
+              &quot;confirmationRequired&quot;: false,
+              &quot;elicitationRequired&quot;: true,
+              &quot;prompts&quot;: { &quot;elicitation&quot;: &quot;Elicit.Query&quot; }
+            }
+          ]
+        }
+      ]
+    },
+    &quot;prompts&quot;: [
+      { &quot;id&quot;: &quot;Elicit.Query&quot;, &quot;variations&quot;: [{ &quot;type&quot;: &quot;PlainText&quot;, &quot;value&quot;: &quot;What would you like to know?&quot; }] }
+    ]
+  }
+}
+</code></pre></div>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<table>
+<thead>
+<tr>
+<th>What happens</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The Echo doesn’t know the skill</td>
+<td>The Echo and the developer console must use the same Amazon account, the skill’s language must match the Echo’s, and the Test tab must say Development</td>
+</tr>
+<tr>
+<td>“There was a problem with the requested skill’s response”</td>
+<td>Verify JWT is off, the address in Endpoint is exact, and <code>SKILL_ID</code> has no extra spaces</td>
+</tr>
+<tr>
+<td>“My brain didn’t answer in time”</td>
+<td>Check <code>GROQ_API_KEY</code>, then ask again</td>
+</tr>
+<tr>
+<td>“I’ve used up my free AI limit”</td>
+<td>Wait a minute. If it keeps happening, the day’s limit is used up</td>
+</tr>
+<tr>
+<td>It worked before and has now stopped</td>
+<td>Supabase can pause free projects that aren’t used. Open the dashboard and restore the project</td>
+</tr>
+</tbody></table>
+<h2 id="limits-and-privacy">Limits and privacy</h2>
+<ul>
+<li>Groq’s limits for this model are about <a href="https://console.groq.com/docs/rate-limits">10 questions a minute and 100 a day</a>. They can change, so check your own account.</li>
+<li>Your words go to Amazon, Supabase and Groq. Don’t tell it passwords, bank details or anything you want to keep secret.</li>
+<li>Anyone who can speak to your Echo can use the skill. This version has no PIN.</li>
+<li>AI can be wrong. Check anything important.</li>
+</ul>
+</main>
+<footer><div>
+  <h2>Who made this</h2>
+  <p>I’m Kartik Jain, a principal product manager. I started as a data analyst, and now I lead product and design. Away from work, I run.</p>
+  <ul>
+    <li><a href="/">My work</a></li>
+    <li><a href="https://www.linkedin.com/in/kartik-jain5/">LinkedIn</a></li>
+    <li><a href="https://www.instagram.com/kartik.product/">@kartik.product</a></li>
+    <li><a href="https://www.instagram.com/kartik.fables/">@kartik.fables</a></li>
+  </ul>
+</div></footer>
+<script>
+document.querySelectorAll(".copy").forEach((button) => button.addEventListener("click", async () => {
+  const code = button.parentElement.querySelector("code");
+  try { await navigator.clipboard.writeText(code.textContent); button.textContent = "Copied"; }
+  catch { getSelection().selectAllChildren(code); button.textContent = "Selected, now copy"; }
+  setTimeout(() => { button.textContent = "Copy"; }, 2500);
+}));
+</script>
+</body>
+</html>
