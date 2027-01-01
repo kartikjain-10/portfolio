@@ -58,9 +58,10 @@ main, #scene, .flood { transition: opacity .22s } .jump main, .jump #scene, .jum
 .fan a { position: absolute; left: -32px; top: 0; width: 64px; height: min(380px, 62vh); padding: 0 0 24px; display: flex; align-items: center; justify-content: flex-end; writing-mode: vertical-rl; border-radius: 10px; font: 750 32px/64px var(--display); letter-spacing: -.02em; text-decoration: none; transform-origin: 50% 24px; opacity: 0; box-shadow: 0 16px 32px -16px rgb(20 10 4 / .6); transition: rotate .6s var(--ease), opacity .2s, translate .3s var(--ease) }
 .fan a::after { content: ""; position: absolute; top: 18px; left: 26px; width: 12px; height: 12px; border-radius: 50%; background: var(--card) }
 .fan a:nth-child(1) { --a: 48deg; background: var(--mustard); color: var(--ink) }
-.fan a:nth-child(2) { --a: 16deg; background: var(--blue); color: #fff }
-.fan a:nth-child(3) { --a: -16deg; background: #1f5a45; color: #fff }
-.fan a:nth-child(4) { --a: -48deg; background: var(--rose); color: var(--ink) }
+.fan a:nth-child(2) { --a: 24deg; background: var(--blue); color: #fff }
+.fan a:nth-child(3) { --a: 0deg; background: #1f5a45; color: #fff }
+.fan a:nth-child(4) { --a: -24deg; background: var(--red); color: #fff }
+.fan a:nth-child(5) { --a: -48deg; background: var(--rose); color: var(--ink) }
 .fan span { rotate: 180deg }
 .nav.on .fan { visibility: visible; transition: none }
 .nav.on .fan a { rotate: var(--a); opacity: 1 }
@@ -129,6 +130,17 @@ h1 .three { right: var(--side); top: 47vh; translate: calc(var(--mx, 0) * -26px 
 #list li p:last-child { padding: 4px 0 20px }
 .sign { font: italic 600 22px/28px var(--display); font-variation-settings: "opsz" 18 }
 .quiet { margin-top: 20px; color: var(--soft) }
+
+/* My own projects: the computer stays where it was and shows a drawing of the project. */
+.projects { height: 170vh; padding: 0 }
+#work { width: min(56vw, 860px); padding: 88px 0 32px var(--side); display: flex; flex-direction: column; justify-content: center; will-change: opacity }
+#work h2 { font-size: var(--mid); margin-bottom: 32px }
+#built li { border-top: 1px solid rgb(17 16 14 / .3) }
+#built a { display: block; padding: 24px 0 32px; text-decoration: none }
+#built b { display: block; font: 700 clamp(24px, 2.500vw, 38px)/1.1 var(--display); letter-spacing: -.03em; color: var(--red) }
+#built span { display: block; max-width: 40ch; margin: 12px 0 20px; font-size: 18px; line-height: 28px }
+#built i { display: inline-flex; align-items: center; min-height: 48px; padding: 8px 24px; border-radius: 99px; background: var(--ink); color: #fff; font-style: normal; font-weight: 500; transition: background .2s var(--ease) }
+#built a:hover i { background: #3a342b }
 
 /* The end: the computer again */
 .contact { height: 100vh; padding: 0; color: #fff3dc }
@@ -217,6 +229,10 @@ footer { position: absolute; inset: auto 0 0; z-index: 3; pointer-events: none; 
   #list li p:last-child { padding-bottom: 12px }
   .sign { font-size: 18px; line-height: 24px }
   .quiet { display: none }
+  #work { width: auto; padding: 0 var(--side) 104px; justify-content: flex-end }
+  #work h2 { font-size: 32px; margin-bottom: 12px }
+  #built a { padding: 16px 0 0 }
+  #built span { margin: 8px 0 16px; font-size: 16px; line-height: 24px }
   .contact .base { bottom: 128px }
   .contact h2 { padding-top: 96px; font-size: 15vw }
 }

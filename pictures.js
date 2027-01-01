@@ -12,3 +12,8 @@ export const pictures = [
   // A product entering a new market: a door, and light behind it.
   card('#3b7890', `<path d="M0 232h224v48H0z" fill="${I}"/><rect x="66" y="56" width="92" height="176" fill="#f3c74f"/><path d="M66 56l-38 22v176l38-22z" fill="${C}"/><circle cx="54" cy="160" r="5" fill="${I}"/><path d="M66 232h92l40 48H50z" fill="#f3c74f" opacity=".7"/>`),
 ]
+// One drawing for each project, in the order of the list on the page.
+export const projectPictures = [
+  // The Alexa guide: a speaker that answers back.
+  card('#143c32', `<path d="M92 40h92a12 12 0 0 1 12 12v40a12 12 0 0 1-12 12h-44l-24 22v-22H92a12 12 0 0 1-12-12V52a12 12 0 0 1 12-12z" fill="${C}"/><path d="M104 72h.1M138 72h.1M172 72h.1" stroke="#b53d2f" stroke-width="13"/><path d="M36 190a76 62 0 0 1 152 0v18a76 32 0 0 1-152 0z" fill="#e5a52b"/><path d="M36 200a76 32 0 0 0 152 0" stroke="${I}" stroke-width="5" opacity=".25"/><ellipse cx="112" cy="160" rx="42" ry="14" stroke="#7fd0e8" stroke-width="8"/>`),
+]

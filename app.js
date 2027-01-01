@@ -1,5 +1,5 @@
 import { avatar } from './avatar.js'
-import { pictures } from './pictures.js'
+import { pictures, projectPictures } from './pictures.js'
 import Lenis from './vendor/lenis.js'
 
 const $ = id => document.getElementById(id)
@@ -33,7 +33,7 @@ const start = (canvas, make, ready) => {
 // One computer, one camera. Everything on the page follows the same number: how far you have scrolled.
 const face3d = avatar().el.innerHTML.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480"')
 const canvas3d = $('scene'), flood = $('flood'), root = document.documentElement
-const hero = $('top'), crew = $('team'), path = $('experience'), mess = $('problems'), end = $('contact')
+const hero = $('top'), crew = $('team'), path = $('experience'), mess = $('problems'), built = $('projects'), end = $('contact')
 const clamp = n => Math.max(0, Math.min(1, n)), ease = t => t * t * (3 - 2 * t), span = (n, a, b) => clamp((n - a) / (b - a))
 const mixed = (a, b, t) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join()})`
 const TOMATO = [207, 74, 44], SCREEN = [20, 60, 50], PAPER = [243, 239, 228], BLUE = [35, 73, 122]
@@ -43,11 +43,11 @@ let words3d = 'Hi. Ask me how I work.', onScreen = '', picked = 0, top = true
 
 // Where each scene begins, in pixels. Measured once, not on every frame.
 let vh = 1, at = {}
-const measure = () => { vh = innerHeight; for (const [k, s] of Object.entries({ hero, crew, path, mess, end })) at[k] = { y: s.offsetTop, h: s.offsetHeight } }
+const measure = () => { vh = innerHeight; for (const [k, s] of Object.entries({ hero, crew, path, mess, built, end })) at[k] = { y: s.offsetTop, h: s.offsetHeight } }
 measure(); addEventListener('resize', measure); new ResizeObserver(measure).observe($('main'))
 
 const paint = (key, what) => { if (desk.api && onScreen !== key) { onScreen = key; desk.api.paint(what) } }
-const desk = start(canvas3d, () => import('./desk.js').then(m => m.createDesk(canvas3d, face3d, pictures)), () => { last = -1 })
+const desk = start(canvas3d, () => import('./desk.js').then(m => m.createDesk(canvas3d, face3d, [...pictures, ...projectPictures])), () => { last = -1 })
 const show3d = (n, on, y) => { n.style.opacity = on; n.style.visibility = on ? 'visible' : 'hidden'; n.style.transform = `translateY(${y}px)` }
 
 let last = -1
@@ -57,7 +57,7 @@ const stage = () => {
   if (y === last) return
   last = y
   const s = k => (y - at[k].y) / vh // screens scrolled past the start of a scene
-  const a = s('hero'), b = s('crew'), c = s('path'), d = s('mess'), e = s('end')
+  const a = s('hero'), b = s('crew'), c = s('path'), d = s('mess'), p = s('built'), e = s('end')
   let shot, back = TOMATO, inside = 0
   top = a < 0.05
   crew.style.opacity = 1 - span(c, LEAVE - 0.3, LEAVE)
@@ -90,13 +90,15 @@ const stage = () => {
     back = z ? PAPER.map((v, i) => v + (TOMATO[i] - v) * z) : BLUE.map((v, i) => v + (PAPER[i] - v) * span(t, 0.1, 0.8))
     shot = z ? ['close', z] : ['park', t, stickers.at(-1)]
     cards.forEach(n => show3d(n, 0, 0))
-    show3d($('mess'), ease(span(t, 0.7, 1)) * (1 - span(z, 0, 0.18)), 0)
+    const w = calm ? +(p > -0.5) : span(p, -0.95, -0.05)
+    show3d($('mess'), ease(span(t, 0.7, 1)) * (1 - span(w, 0, 0.3)), 0)
+    show3d($('work'), ease(span(w, 0.3, 0.8)) * (1 - span(z, 0, 0.18)), 0)
     const n = Math.max(0, Math.min(items.length - 1, Math.floor(d / ((at.mess.h / vh - 1.1) / items.length))))
     if (n !== picked || !items[n].classList.contains('now')) { picked = n; items.forEach((li, i) => { li.classList.toggle('now', i === n); li.firstChild.setAttribute('aria-expanded', i === n) }) }
-    if (z > 0.35) paint('talk', { mode: 'talk' }); else paint('problem' + n, { mode: 'picture', i: n })
+    if (z > 0.35) paint('talk', { mode: 'talk' }); else if (w > 0.4) paint('project0', { mode: 'picture', i: pictures.length }); else paint('problem' + n, { mode: 'picture', i: n })
   }
   if (c > LEAVE) { $('talk').style.visibility = 'hidden'; $('headline').style.visibility = 'hidden' }
-  if (d <= -1) show3d($('mess'), 0, 0)
+  if (d <= -1) { show3d($('mess'), 0, 0); show3d($('work'), 0, 0) }
   if (c <= LEAVE) cards.forEach(n => show3d(n, 0, 0))
   flood.style.opacity = inside; flood.style.visibility = inside ? 'visible' : 'hidden'
   document.body.style.background = mixed(back, back, 0)
@@ -111,7 +113,7 @@ const jump = y => {
   root.classList.add('jump')
   setTimeout(() => { glide.scrollTo(y, { immediate: true, force: true }); requestAnimationFrame(() => root.classList.remove('jump')) }, 230)
 }
-const spot = { top: 0, team: () => at.crew.y, experience: () => at.path.y + OUT * vh * 1.02, problems: () => at.mess.y + vh * 0.05, contact: () => at.end.y }
+const spot = { top: 0, team: () => at.crew.y, experience: () => at.path.y + OUT * vh * 1.02, problems: () => at.mess.y + vh * 0.05, projects: () => at.built.y + vh * 0.05, contact: () => at.end.y }
 document.addEventListener('click', e => {
   const id = e.target.closest?.('a[href^="#"]')?.hash.slice(1)
   if (!id || !(id in spot)) return
